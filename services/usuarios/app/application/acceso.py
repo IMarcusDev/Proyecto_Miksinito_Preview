@@ -271,3 +271,15 @@ class ConsultarPerfil:
         return Perfil(
             usuario, persona.nombres, persona.apellidos, enmascarar_cedula(persona.cedula_ultimos4)
         )
+
+
+class CerrarSesion:
+    """El token es de vida corta y la SPA lo descarta; el cierre queda auditado."""
+
+    def __init__(self, auditoria: PublicadorAuditoria) -> None:
+        self._auditoria = auditoria
+
+    async def ejecutar(self, id_usuario: UUID, ip_origen: str) -> None:
+        await self._auditoria.publicar(
+            EventoAuditoria("cierre_sesion", "Cierre de sesión", ip_origen, id_usuario)
+        )

@@ -31,6 +31,31 @@ class Configuracion(BaseSettings):
 
     token_servicio: str = ""
 
+    # Emisión de JWT (solo ms-usuarios tiene la clave privada).
+    jwt_clave_privada: str = ""
+    jwt_clave_privada_archivo: Path | None = None
+    jwt_minutos_sesion: int = 30
+
+    # RNF-04: cifrado en reposo (Fernet) y HMAC para cédula y códigos (ADR-006).
+    clave_cifrado_datos: str = ""
+    clave_hmac: str = ""
+
+    url_mock_identidad: str = "http://localhost:8009"
+    timeout_identidad_segundos: float = 10.0
+    intervalo_reintento_verificacion_segundos: float = 60.0
+
+    url_ms_auditoria: str = "http://localhost:8006"
+
+    smtp_host: str = "localhost"
+    smtp_puerto: int = 1025
+    correo_remitente: str = "no-responder@casino-virtual.local"
+    totp_emisor: str = "Casino Virtual"
+
+    def clave_privada_jwt(self) -> str:
+        if self.jwt_clave_privada_archivo and self.jwt_clave_privada_archivo.is_file():
+            return self.jwt_clave_privada_archivo.read_text(encoding="utf-8")
+        return self.jwt_clave_privada.replace("\\n", "\n")
+
     def clave_publica_jwt(self) -> str:
         """Devuelve la clave pública PEM desde el archivo (secreto montado) o la variable."""
         if self.jwt_clave_publica_archivo and self.jwt_clave_publica_archivo.is_file():
