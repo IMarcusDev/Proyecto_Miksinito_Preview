@@ -1,0 +1,31 @@
+# HTTPS local con la CA interna de Caddy (RNF-04). Primera vez: confía en la CA con
+#   docker compose exec caddy caddy trust     (o acepta la advertencia del navegador)
+{
+	local_certs
+}
+
+localhost {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# La SPA solo habla con el API Gateway.
+	handle /api/* {
+		reverse_proxy gateway:8000
+	}
+
+	handle {
+		reverse_proxy {$FRONTEND_UPSTREAM:frontend:8080}
+	}
+}
+
+http://localhost {
+	redir https://localhost{uri} permanent
+}

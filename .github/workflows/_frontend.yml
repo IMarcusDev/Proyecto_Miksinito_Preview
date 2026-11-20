@@ -1,0 +1,54 @@
+# Flujo reutilizable: calidad, pruebas unitarias y build del frontend.
+name: _frontend
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: eslint
+        run: npm run lint:check
+
+      - name: prettier
+        run: npm run format:check
+
+      - name: vue-tsc --noEmit
+        run: npm run type-check
+
+      - name: vitest con cobertura
+        run: npm run test:unit -- --run --coverage
+
+      - name: vite build
+        run: npm run build-only
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-frontend
+          path: |
+            frontend/coverage/
+            frontend/reportes/
+          retention-days: 14

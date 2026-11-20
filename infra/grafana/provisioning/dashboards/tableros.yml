@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: casino-virtual
+    folder: Casino Virtual
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

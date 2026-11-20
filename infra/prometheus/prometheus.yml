@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: casino-virtual
+    metrics_path: /metricas
+    static_configs:
+      - targets:
+          - gateway:8000
+          - ms-usuarios:8001
+          - ms-orquestador:8002
+          - ms-tragamonedas:8003
+          - ms-ruleta:8004
+          - ms-blackjack:8005
+          - ms-auditoria:8006
+          - ms-estadisticas:8007
+          - mock-identidad:8009
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: servicio
