@@ -64,7 +64,7 @@ Ejecutadas por API (`tests/api/test_i1_flujos.py`) y por la interfaz con Playwri
 
 | Métrica | Valor |
 |---|---|
-| Commits de la iteración | 25 |
+| Commits de la iteración (sin merges) | 17 |
 | Despliegues a producción | 0 (sin repositorio remoto todavía) |
 | Pipelines remotos fallidos | No aplica |
 | Tiempo medio de recuperación de los defectos locales | Menos de 15 min |
