@@ -76,7 +76,7 @@ async function salir(): Promise<void> {
           >
             <span class="jugador__avatar" aria-hidden="true">{{ iniciales(alias) }}</span>
             <span class="jugador__alias">{{ alias }}</span>
-            <ChevronDown :size="16" aria-hidden="true" />
+            <ChevronDown class="jugador__flecha" :size="16" aria-hidden="true" />
           </button>
           <div v-if="menuAbierto" id="menu-cuenta" class="jugador__menu">
             <p class="jugador__menu-rol">Jugador</p>
@@ -136,7 +136,7 @@ async function salir(): Promise<void> {
     'marca . saldo cuenta'
     'nav nav nav nav';
   align-items: center;
-  gap: var(--espacio-3) var(--espacio-4);
+  gap: var(--espacio-3) var(--espacio-2);
   max-width: var(--ancho-contenido);
   margin: 0 auto;
   padding: var(--espacio-3) var(--espacio-4) 0;
@@ -215,6 +215,9 @@ async function salir(): Promise<void> {
   font-size: var(--texto-sm);
   font-weight: 700;
 }
+.jugador__flecha {
+  display: none;
+}
 .jugador__alias {
   display: none;
   color: var(--color-marfil);
@@ -282,8 +285,12 @@ async function salir(): Promise<void> {
     padding: var(--espacio-4) 0;
   }
   .jugador__saldo-unidad,
-  .jugador__alias {
+  .jugador__alias,
+  .jugador__flecha {
     display: inline;
+  }
+  .jugador__barra {
+    column-gap: var(--espacio-4);
   }
   .jugador__contenido {
     padding: var(--espacio-8) var(--espacio-8) var(--espacio-16);

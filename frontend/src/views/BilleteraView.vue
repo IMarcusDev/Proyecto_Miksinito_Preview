@@ -221,7 +221,7 @@ function seleccionarConTeclado(evento: KeyboardEvent, indice: number): void {
 }
 .paquetes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-4);
 }
 .paquete {
@@ -328,6 +328,11 @@ function seleccionarConTeclado(evento: KeyboardEvent, indice: number): void {
 .resumen__nota {
   color: var(--color-salvia-tenue);
   font-size: var(--texto-xs);
+}
+@media (min-width: 36rem) {
+  .paquetes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (min-width: 64rem) {
   .billetera {
