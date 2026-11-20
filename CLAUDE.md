@@ -18,7 +18,7 @@ E: permisos). Requisitos completos: `docs/requisitos/definicion_proyecto_y_requi
 
 | Iteración | Estado | Versión | Notas |
 |---|---|---|---|
-| I0 Fundaciones DevOps | Terminada en `feature/i0-fundaciones`, fusionada en `dev` y `test` | `v0.0.1` pendiente de confirmación para `main` | Sin remoto: los pipelines están escritos y validados con actionlint, pero aún no se ejecutaron en GitHub. |
+| I0 Fundaciones DevOps | Terminada y fusionada en `dev`, `test` y `main` (confirmado por el usuario el 2026-11-20) | `v0.0.1` (tag local) | Sin remoto: los pipelines están escritos y validados con actionlint, pero aún no se ejecutaron en GitHub. |
 | I1 Registro, acceso, compra, auditoría | Pendiente | `v0.1.0` | Preguntar **D-01** (cédula cifrada + hash). |
 | I2 Orquestador y tragamonedas | Pendiente | `v0.2.0` | Preguntar **D-02** y **D-03**. |
 | I3 Ruleta y blackjack | Pendiente | `v0.3.0` | Preguntar **D-04**. |
