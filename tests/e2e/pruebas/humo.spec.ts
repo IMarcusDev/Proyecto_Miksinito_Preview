@@ -10,7 +10,7 @@ async function sinDesbordeHorizontal(pagina: Page): Promise<void> {
 
 test.describe('Iteración 0: humo del stack', () => {
   test('la pantalla de estado muestra los ocho servicios operativos', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/estado')
 
     await expect(page).toHaveTitle('Estado del sistema · Casino Virtual')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -30,7 +30,8 @@ test.describe('Iteración 0: humo del stack', () => {
     await sinDesbordeHorizontal(page)
 
     await page.getByRole('link', { name: 'Volver al inicio' }).click()
-    await expect(page).toHaveURL(/\/estado$/)
+    // La raíz lleva al visitante al inicio de sesión (desde la I1).
+    await expect(page).toHaveURL(/\/iniciar-sesion$/)
   })
 
   test('el contenido es accesible con teclado desde el enlace de salto', async ({ page }) => {

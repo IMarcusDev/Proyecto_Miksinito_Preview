@@ -112,6 +112,16 @@ jobs:
               && URL_BD="postgresql+asyncpg://${url[$servicio]}" pytest -m integracion -q )
           done
 
+      - name: La auditoría rechaza UPDATE, DELETE y TRUNCATE (RN-20, RNF-05)
+        env:
+          PRUEBAS_INTEGRACION: "1"
+        run: |
+          set -a; . ./.env; set +a
+          cd services/auditoria
+          export URL_BD="postgresql+asyncpg://app_auditoria:${CLAVE_APP_AUDITORIA}@localhost:5435/bd_auditoria"
+          export URL_BD_MIGRACION="postgresql+asyncpg://migrador_auditoria:${CLAVE_MIGRADOR_AUDITORIA}@localhost:5435/bd_auditoria"
+          pytest -m integracion -k "cpr05 or catalogo" -q
+
       - name: Contrato y API end-to-end por el gateway
         env:
           PRUEBAS_INTEGRACION: "1"
@@ -122,7 +132,7 @@ jobs:
         env:
           CI: "true"
           URL_BASE: https://localhost
-          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 0' }}
+          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 1' }}
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium

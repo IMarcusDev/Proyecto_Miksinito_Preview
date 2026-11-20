@@ -19,7 +19,7 @@ E: permisos). Requisitos completos: `docs/requisitos/definicion_proyecto_y_requi
 | Iteración | Estado | Versión | Notas |
 |---|---|---|---|
 | I0 Fundaciones DevOps | Terminada y fusionada en `dev`, `test` y `main` (confirmado por el usuario el 2026-11-20) | `v0.0.1` (tag local) | Sin remoto: los pipelines están escritos y validados con actionlint, pero aún no se ejecutaron en GitHub. |
-| I1 Registro, acceso, compra, auditoría | Pendiente | `v0.1.0` | Preguntar **D-01** (cédula cifrada + hash). |
+| I1 Registro, acceso, compra, auditoría | Terminada en `feature/i1-*`, fusionada en `dev` y `test` | `v0.1.0` pendiente de confirmación para `main` | D-01 resuelta: cifrado + hash (ADR-006). |
 | I2 Orquestador y tragamonedas | Pendiente | `v0.2.0` | Preguntar **D-02** y **D-03**. |
 | I3 Ruleta y blackjack | Pendiente | `v0.3.0` | Preguntar **D-04**. |
 | I4 Juego responsable, admin, auditor | Pendiente | `v0.4.0` | Preguntar **D-05**. |
@@ -48,6 +48,18 @@ cobertura). El gateway agrega `application/enrutamiento.py`, `application/salud_
 `infrastructure/{proxy,limite_tasa}.py` y `api/proxy.py`.
 
 ## Convenciones clave
+
+- **Iteración 1 (cuentas):** ms-usuarios expone `/usuarios/{registro,activacion,activacion/reenvio,
+  sesion,sesion/renovar,sesion/cierre,yo}` y `/billetera/{saldo,paquetes,compras,movimientos}`.
+  Los casos de uso viven en `app/application/{cuentas,acceso,billetera}.py` con puertos en
+  `puertos.py`; la unidad de trabajo SQL está en `infrastructure/repositorios.py` y los
+  adaptadores (Fernet+HMAC, bcrypt, JWT, TOTP, identidad, SMTP, auditoría) en `adaptadores.py`.
+  Toda operación crítica publica su evento ANTES de confirmar (RF-14).
+- **Cuentas de prueba:** `ADMIN_PRUEBA_*` y `AUDITOR_PRUEBA_*` en `.env` (correo, clave y secreto
+  TOTP base32); la migración 0002 de ms-usuarios las siembra. Códigos de activación en Mailpit
+  (`http://localhost:8025`, API `/api/v1/search`).
+- **Cédulas de prueba:** ver `mocks/identidad/README.md` (cédulas `09…` válidas = población
+  sintética que siempre se confirma).
 
 - Rutas: el gateway reenvía `/api/<prefijo>/<resto>` a `<servicio>/<prefijo>/<resto>`; cada
   servicio monta sus routers bajo su prefijo (`/usuarios`, `/billetera`, `/juegos`,
