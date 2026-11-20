@@ -127,7 +127,7 @@ def obtener_cliente_proxy() -> httpx.AsyncClient:
     """Cliente del proxy (singleton), sin el token interno de servicio."""
     configuracion = obtener_configuracion()
     return httpx.AsyncClient(
-        timeout=httpx.Timeout(configuracion.timeout_http_segundos),
+        timeout=httpx.Timeout(configuracion.timeout_proxy_segundos),
         limits=httpx.Limits(max_connections=200, max_keepalive_connections=50),
         follow_redirects=False,
     )

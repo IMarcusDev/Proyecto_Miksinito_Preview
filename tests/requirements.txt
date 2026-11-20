@@ -6,3 +6,4 @@ asyncpg>=0.30
 jsonschema>=4.23
 cryptography>=43
 pyjwt[crypto]>=2.10
+pyotp>=2.9
