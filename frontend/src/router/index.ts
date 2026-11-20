@@ -2,12 +2,61 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import { useSesionStore } from '@/stores/sesion'
 
-import { resolverAcceso, tituloDocumento } from './guardias'
+import { INICIO_POR_ROL, resolverAcceso, tituloDocumento } from './guardias'
 import { RUTAS } from './nombres'
 
 export const rutas: RouteRecordRaw[] = [
-  // I0: aún no hay pantallas de negocio; la raíz muestra el estado del sistema.
-  { path: '/', redirect: { name: RUTAS.estado } },
+  {
+    path: '/',
+    name: 'raiz',
+    redirect: () => {
+      const sesion = useSesionStore()
+      return sesion.rol ? { name: INICIO_POR_ROL[sesion.rol] } : { name: RUTAS.inicioSesion }
+    },
+  },
+  {
+    path: '/iniciar-sesion',
+    name: RUTAS.inicioSesion,
+    component: () => import('@/views/InicioSesionView.vue'),
+    meta: { soloVisitante: true, titulo: 'Iniciar sesión' },
+  },
+  {
+    path: '/registro',
+    name: RUTAS.registro,
+    component: () => import('@/views/RegistroView.vue'),
+    meta: { soloVisitante: true, titulo: 'Crear cuenta' },
+  },
+  {
+    path: '/verificacion',
+    name: RUTAS.verificacionCuenta,
+    component: () => import('@/views/VerificacionView.vue'),
+    meta: { publica: true, titulo: 'Verifica tu cuenta' },
+  },
+  {
+    path: '/lobby',
+    name: RUTAS.lobby,
+    component: () => import('@/views/LobbyView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Lobby' },
+  },
+  {
+    path: '/billetera',
+    name: RUTAS.billetera,
+    component: () => import('@/views/BilleteraView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Billetera' },
+  },
+  // Inicio provisional del administrador y del auditor hasta A01 y A04 (Iteración 4).
+  {
+    path: '/admin/estadisticas',
+    name: RUTAS.adminEstadisticas,
+    component: () => import('@/views/PanelRolView.vue'),
+    meta: { roles: ['administrador', 'auditor_cumplimiento'], titulo: 'Panel' },
+  },
+  {
+    path: '/admin/auditoria',
+    name: RUTAS.adminAuditoria,
+    component: () => import('@/views/PanelRolView.vue'),
+    meta: { roles: ['auditor_cumplimiento'], titulo: 'Panel' },
+  },
   {
     path: '/estado',
     name: RUTAS.estado,
