@@ -30,9 +30,9 @@ tres ramas, de modo que la I1 solo agregue funcionalidad. No incluye historias d
 |---|---|
 | Unitarias y contrato de los 9 servicios Python | 461 en verde; cobertura del 94 % al 98 % (umbrales: 80 % y 70 %) |
 | Integración de cada servicio con su base real | 8 en verde |
-| Infraestructura: aislamiento y privilegios de BD | 33 en verde (8 accesos propios, 16 cruzados denegados, DDL denegado, auditoría sin UPDATE/DELETE) |
+| Infraestructura: aislamiento y privilegios de BD | 30 en verde (8 accesos propios, 16 cruzados denegados, DDL denegado, auditoría sin UPDATE/DELETE) |
 | Contrato sobre el stack desplegado | 9 en verde |
-| API end-to-end por el gateway | 7 en verde (incluye el enrutamiento a cada servicio con JWT válido) |
+| API end-to-end por el gateway | 10 en verde (incluye el enrutamiento a cada servicio con JWT válido) |
 | Frontend (Vitest) | 40 en verde; cobertura del 98,5 % (umbral 70 %) |
 | E2E Playwright por HTTPS con Caddy, a 360 y 1366 px | 6 en verde |
 | Calidad | ruff, ruff format, `mypy --strict`, ESLint, Prettier, vue-tsc y bandit sin hallazgos |
