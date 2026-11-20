@@ -1,0 +1,73 @@
+/*
+ * Tokens del sistema de diseño (prototipo J01-J09 / A01-A04).
+ * Paño de mesa oscuro, superficies en verde profundo y un único acento oro.
+ * Los colores de estado (éxito, advertencia, peligro) solo comunican estado, nunca decoran.
+ */
+:root {
+  /* Superficies */
+  --color-fieltro: #0b110e;
+  --color-mesa: #141e19;
+  --color-pano: #1c2a23;
+  --color-borde: #2a3c33;
+  --color-borde-fuerte: #3a5045;
+  --color-tapete: #0f5a3a;
+  --color-tapete-claro: #177349;
+
+  /* Texto */
+  --color-marfil: #f5f1e6;
+  --color-salvia: #9db0a5;
+  --color-salvia-tenue: #6f8378;
+
+  /* Acento */
+  --color-oro: #d4af37;
+  --color-oro-claro: #f0d27a;
+  --color-oro-tinta: #1a1406;
+  --color-oro-velo: rgb(212 175 55 / 12%);
+
+  /* Estado */
+  --color-exito: #3fbf7f;
+  --color-exito-velo: rgb(63 191 127 / 14%);
+  --color-advertencia: #f2a93b;
+  --color-advertencia-velo: rgb(242 169 59 / 14%);
+  --color-peligro: #e05252;
+  --color-peligro-velo: rgb(224 82 82 / 14%);
+
+  /* Tipografía */
+  --fuente-display: 'Cinzel', 'Times New Roman', serif;
+  --fuente-texto: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.375rem;
+  --texto-2xl: 1.75rem;
+  --texto-3xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  --texto-4xl: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
+
+  /* Espaciado (base 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.25rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-10: 2.5rem;
+  --espacio-12: 3rem;
+  --espacio-16: 4rem;
+
+  /* Forma: el radio crece con la jerarquía del contenedor */
+  --radio-sm: 6px;
+  --radio-md: 10px;
+  --radio-lg: 16px;
+  --radio-pildora: 999px;
+
+  --sombra-elevada: 0 18px 40px -24px rgb(0 0 0 / 70%);
+  --anillo-foco: 0 0 0 2px var(--color-fieltro), 0 0 0 4px var(--color-oro);
+
+  --duracion-rapida: 140ms;
+  --duracion-media: 260ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --ancho-contenido: 72rem;
+}

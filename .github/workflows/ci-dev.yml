@@ -1,0 +1,139 @@
+# Integración continua de cada push a feature/** y de cada PR hacia dev.
+# Valida SOLO lo que cambió (dorny/paths-filter). Si algo falla, el pipeline se detiene:
+# la prioridad del equipo es arreglar la construcción antes de seguir.
+name: ci-dev
+
+on:
+  push:
+    branches: ["feature/**"]
+  pull_request:
+    branches: [dev]
+
+concurrency:
+  group: ci-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@v6
+        with:
+          configFile: commitlint.config.mjs
+
+  secretos:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  cambios:
+    name: Detectar cambios
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.python.outputs.changes }}
+      frontend: ${{ steps.frontend.outputs.frontend }}
+      imagenes: ${{ steps.imagenes.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: python
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            services/usuarios: ["services/usuarios/**", "contracts/**"]
+            services/orquestador: ["services/orquestador/**", "contracts/**"]
+            services/tragamonedas: ["services/tragamonedas/**", "contracts/**"]
+            services/ruleta: ["services/ruleta/**", "contracts/**"]
+            services/blackjack: ["services/blackjack/**", "contracts/**"]
+            services/auditoria: ["services/auditoria/**", "contracts/**"]
+            services/estadisticas: ["services/estadisticas/**", "contracts/**"]
+            gateway: ["gateway/**", "contracts/**"]
+            mocks/identidad: ["mocks/identidad/**", "contracts/**"]
+      - id: frontend
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            frontend: ["frontend/**"]
+      - id: imagenes
+        name: Imágenes a construir
+        run: |
+          lista='${{ steps.python.outputs.changes }}'
+          [ -n "$lista" ] || lista='[]'
+          if [ "${{ steps.frontend.outputs.frontend }}" = "true" ]; then
+            lista=$(echo "$lista" | jq -c '. + ["frontend"]')
+          fi
+          echo "lista=$lista" >> "$GITHUB_OUTPUT"
+
+  python:
+    name: Python
+    needs: cambios
+    if: needs.cambios.outputs.python != '[]' && needs.cambios.outputs.python != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: ${{ fromJSON(needs.cambios.outputs.python) }}
+    uses: ./.github/workflows/_python.yml
+    with:
+      servicio: ${{ matrix.servicio }}
+
+  frontend:
+    name: Frontend
+    needs: cambios
+    if: needs.cambios.outputs.frontend == 'true'
+    uses: ./.github/workflows/_frontend.yml
+
+  imagenes:
+    name: docker build ${{ matrix.ruta }}
+    needs: [cambios, python, frontend]
+    if: >-
+      always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      && needs.cambios.outputs.imagenes != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruta: ${{ fromJSON(needs.cambios.outputs.imagenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.ruta }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.ruta }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.ruta }}
+
+  resumen:
+    name: Resumen
+    needs: [commits, secretos, python, frontend, imagenes]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resultado del pipeline de dev
+        run: |
+          {
+            echo "## ci-dev"
+            echo "| Job | Resultado |"
+            echo "|---|---|"
+            echo "| Conventional Commits | ${{ needs.commits.result }} |"
+            echo "| gitleaks | ${{ needs.secretos.result }} |"
+            echo "| Python | ${{ needs.python.result }} |"
+            echo "| Frontend | ${{ needs.frontend.result }} |"
+            echo "| Imágenes | ${{ needs.imagenes.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fallar si algún job falló
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

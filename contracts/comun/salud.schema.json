@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casino-virtual.local/contracts/comun/salud.schema.json",
+  "title": "RespuestaSalud",
+  "description": "Respuesta de GET /salud de cada microservicio. 200 si todas las dependencias están sanas; 503 si alguna falla.",
+  "type": "object",
+  "required": ["servicio", "version", "estado", "dependencias"],
+  "additionalProperties": false,
+  "properties": {
+    "servicio": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "estado": { "enum": ["ok", "degradado"] },
+    "dependencias": {
+      "type": "object",
+      "additionalProperties": { "enum": ["ok", "error"] }
+    }
+  }
+}

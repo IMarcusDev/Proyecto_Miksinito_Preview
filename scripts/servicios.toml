@@ -1,0 +1,82 @@
+# Catálogo de servicios Python del monorepo. Fuente única para el generador, el
+# pre-commit y la documentación. Los puertos coinciden con docker-compose.yml.
+
+[[servicio]]
+nombre = "usuarios"
+nombre_servicio = "ms-usuarios"
+ruta = "services/usuarios"
+titulo = "Usuarios y billetera (IUsuarios)"
+puerto = 8001
+bd = "bd_usuarios"
+puerto_bd = 5433
+cobertura = 80
+
+[[servicio]]
+nombre = "orquestador"
+nombre_servicio = "ms-orquestador"
+ruta = "services/orquestador"
+titulo = "Orquestador de juegos (IOrquestadorJuegos)"
+puerto = 8002
+bd = "bd_juegos"
+puerto_bd = 5434
+cobertura = 80
+
+[[servicio]]
+nombre = "tragamonedas"
+nombre_servicio = "ms-tragamonedas"
+ruta = "services/tragamonedas"
+titulo = "Juego de tragamonedas (IJuego)"
+puerto = 8003
+cobertura = 80
+
+[[servicio]]
+nombre = "ruleta"
+nombre_servicio = "ms-ruleta"
+ruta = "services/ruleta"
+titulo = "Juego de ruleta europea (IJuego)"
+puerto = 8004
+cobertura = 80
+
+[[servicio]]
+nombre = "blackjack"
+nombre_servicio = "ms-blackjack"
+ruta = "services/blackjack"
+titulo = "Juego de blackjack (IJuego)"
+puerto = 8005
+cobertura = 80
+
+[[servicio]]
+nombre = "auditoria"
+nombre_servicio = "ms-auditoria"
+ruta = "services/auditoria"
+titulo = "Auditoría inalterable (IAuditoria)"
+puerto = 8006
+bd = "bd_auditoria"
+puerto_bd = 5435
+cobertura = 80
+
+[[servicio]]
+nombre = "estadisticas"
+nombre_servicio = "ms-estadisticas"
+ruta = "services/estadisticas"
+titulo = "Estadísticas y reportes (IEstadisticas)"
+puerto = 8007
+bd = "bd_auditoria"
+puerto_bd = 5435
+cobertura = 70
+
+[[servicio]]
+nombre = "gateway"
+nombre_servicio = "gateway"
+ruta = "gateway"
+titulo = "API Gateway del Casino Virtual"
+puerto = 8000
+cobertura = 70
+
+[[servicio]]
+nombre = "identidad"
+nombre_servicio = "mock-identidad"
+ruta = "mocks/identidad"
+titulo = "Servicio simulado de verificación de identidad (IVerificacionIdentidad)"
+puerto = 8009
+cobertura = 70
