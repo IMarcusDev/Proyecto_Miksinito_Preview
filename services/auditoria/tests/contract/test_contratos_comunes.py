@@ -30,3 +30,16 @@ async def test_error_cumple_el_contrato(cliente: httpx.AsyncClient) -> None:
     respuesta = await cliente.get("/ruta-que-no-existe")
 
     Draft202012Validator(_esquema("error.schema.json")).validate(respuesta.json())
+
+
+async def test_el_registro_de_eventos_acepta_el_contrato_de_iauditoria() -> None:
+    """Los emisores validan su cuerpo contra este esquema; aquí, que el esquema y el modelo
+    de entrada describan los mismos campos."""
+    from app.api.eventos import RegistroEvento
+
+    esquema = _esquema("../auditoria/registrar_evento.schema.json")
+
+    assert set(esquema["properties"]) == set(RegistroEvento.model_fields)
+    assert set(esquema["required"]) == {
+        nombre for nombre, campo in RegistroEvento.model_fields.items() if campo.is_required()
+    }
