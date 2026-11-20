@@ -41,6 +41,8 @@ class Configuracion(BaseSettings):
     cors_origenes: str = "https://localhost,http://localhost:5173"
     limite_tasa_por_minuto: int = 300
     timeout_salud_segundos: float = 2.0
+    # Debe superar el timeout más largo de un servicio interno (identidad: 10 s, RF-02).
+    timeout_proxy_segundos: float = 15.0
 
     def urls_servicios(self) -> dict[str, str]:
         """Servicios a los que el gateway enruta solicitudes de la SPA."""
