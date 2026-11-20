@@ -15,7 +15,7 @@ mkdir -p "$DESTINO"
 for bd in bd_usuarios bd_juegos bd_auditoria; do
   echo "→ respaldando $bd"
   docker compose -f "$COMPOSE_ARCHIVO" exec -T "$bd" \
-    pg_dump -U "${PG_ADMIN_USUARIO:-postgres_admin}" -d "$bd" --format=custom --no-owner \
+    pg_dump -U "${PG_ADMIN_USUARIO:-postgres_admin}" -d "$bd" --format=custom \
     > "$DESTINO/$bd.dump"
 done
 
