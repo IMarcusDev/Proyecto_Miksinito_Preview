@@ -1,0 +1,8 @@
+# Dependencias de las pruebas transversales (tests/infra, tests/api, tests/contrato).
+pytest>=8.3
+pytest-asyncio>=0.24
+httpx>=0.28
+asyncpg>=0.30
+jsonschema>=4.23
+cryptography>=43
+pyjwt[crypto]>=2.10

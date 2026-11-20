@@ -1,0 +1,16 @@
+/**
+ * Nombres de ruta de toda la aplicación (pantallas del prototipo).
+ * Las rutas de negocio se registran en la iteración que construye su pantalla.
+ */
+export const RUTAS = {
+  estado: 'estado-sistema',
+  accesoDenegado: 'acceso-denegado',
+  noEncontrada: 'no-encontrada',
+  inicioSesion: 'inicio-sesion', // J01 (I1)
+  verificacionCuenta: 'verificacion-cuenta', // J02b (I1)
+  lobby: 'lobby', // J03 (I1)
+  adminEstadisticas: 'admin-estadisticas', // A01 (I4)
+  adminAuditoria: 'admin-auditoria', // A04 (I4)
+} as const
+
+export type NombreRuta = (typeof RUTAS)[keyof typeof RUTAS]

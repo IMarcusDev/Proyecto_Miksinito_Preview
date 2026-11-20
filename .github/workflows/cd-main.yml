@@ -1,0 +1,211 @@
+# Prueba final (PR de test hacia main) y entrega continua (push a main).
+#   PR → regresión completa + build de todas las imágenes + escaneo Trivy.
+#   push → publicación en GHCR, tag y GitHub Release, y despliegue al entorno "produccion"
+#          (requiere aprobación manual de los revisores del entorno).
+name: cd-main
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: cd-main-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRO: ghcr.io
+
+jobs:
+  catalogo:
+    name: Catálogo de servicios
+    runs-on: ubuntu-latest
+    outputs:
+      imagenes: ${{ steps.catalogo.outputs.imagenes }}
+      version: ${{ steps.version.outputs.version }}
+      propietario: ${{ steps.version.outputs.propietario }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: catalogo
+        run: python scripts/catalogo_ci.py
+      - id: version
+        run: |
+          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+          echo "propietario=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+  # ------------------------------------------------------------------ prueba final (PR)
+  regresion:
+    name: Regresión completa
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/ci-test.yml
+    with:
+      e2e_completas: true
+
+  # Prueba de carga Locust (50 usuarios, p95 ≤ 2 s, KPI-08): se activa en la I2.
+
+  imagenes:
+    name: Imagen ${{ matrix.imagen.nombre }}
+    needs: catalogo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        imagen: ${{ fromJSON(needs.catalogo.outputs.imagenes) }}
+    env:
+      NOMBRE: ghcr.io/${{ needs.catalogo.outputs.propietario }}/casino-virtual-${{ matrix.imagen.nombre }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.imagen.ruta }}
+          load: true
+          tags: ${{ env.NOMBRE }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.imagen.ruta }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.imagen.ruta }}
+
+      - name: Trivy (sin vulnerabilidades críticas)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.NOMBRE }}:sha-${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Iniciar sesión en GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRO }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar sha-<commit> y vX.Y.Z
+        if: github.event_name == 'push'
+        run: |
+          docker tag "$NOMBRE:sha-${{ github.sha }}" "$NOMBRE:${{ needs.catalogo.outputs.version }}"
+          docker push "$NOMBRE:sha-${{ github.sha }}"
+          docker push "$NOMBRE:${{ needs.catalogo.outputs.version }}"
+
+  # ------------------------------------------------------------------ entrega (push)
+  release:
+    name: Tag y GitHub Release
+    needs: [catalogo, imagenes]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      creado: ${{ steps.tag.outputs.creado }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: tag
+        name: ¿Existe ya la versión?
+        run: |
+          etiqueta="v${{ needs.catalogo.outputs.version }}"
+          if git rev-parse "$etiqueta" >/dev/null 2>&1; then
+            echo "creado=false" >> "$GITHUB_OUTPUT"
+            echo "La versión $etiqueta ya existe: actualiza VERSION para publicar otra." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "creado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notas desde los commits (git-cliff)
+        if: steps.tag.outputs.creado == 'true'
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --unreleased --tag v${{ needs.catalogo.outputs.version }} --strip header
+        env:
+          OUTPUT: NOTAS.md
+
+      - name: Crear tag y release
+        if: steps.tag.outputs.creado == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          etiqueta="v${{ needs.catalogo.outputs.version }}"
+          gh release create "$etiqueta" --target "$GITHUB_SHA" --title "$etiqueta" --notes-file NOTAS.md
+
+  desplegar-produccion:
+    name: Desplegar en producción
+    needs: [catalogo, release]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VERSION: ${{ needs.catalogo.outputs.version }}
+      REGISTRO: ghcr.io/${{ needs.catalogo.outputs.propietario }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Paquete de despliegue (.env de producción y claves desde secretos)
+        env:
+          ENV_PRODUCCION: ${{ secrets.ENV_PRODUCCION }}
+          JWT_PRIVADA: ${{ secrets.JWT_PRIVADA_PEM }}
+          JWT_PUBLICA: ${{ secrets.JWT_PUBLICA_PEM }}
+        run: |
+          python -m pip install -q -r tests/requirements.txt
+          if [ -n "$ENV_PRODUCCION" ]; then
+            printf '%s\n' "$ENV_PRODUCCION" > .env
+            mkdir -p secretos
+            printf '%s\n' "$JWT_PRIVADA" > secretos/jwt_privada.pem
+            printf '%s\n' "$JWT_PUBLICA" > secretos/jwt_publica.pem
+          else
+            echo "::warning::Sin secreto ENV_PRODUCCION: se generan secretos efímeros para la prueba."
+            python scripts/generar_secretos.py
+          fi
+
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Levantar la versión publicada
+        run: |
+          docker compose -f docker-compose.prod.yml pull
+          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 300
+
+      - name: Pruebas de humo
+        run: |
+          # Salud de todos los servicios a través de Caddy (HTTPS local).
+          for _ in $(seq 1 30); do
+            if curl -fsk https://localhost/api/salud | tee salud.json | grep -q '"estado":"ok"'; then break; fi
+            sleep 3
+          done
+          grep -q '"estado":"ok"' salud.json
+          curl -fsk https://localhost/ -o /dev/null
+          # Desde la I1: registro, inicio de sesión, compra y una partida (tests/api/humo_produccion).
+
+      - name: Resumen del despliegue
+        if: always()
+        run: |
+          {
+            echo "## Producción v$VERSION"
+            echo '```json'; cat salud.json 2>/dev/null || echo "sin respuesta"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker compose -f docker-compose.prod.yml down -v
