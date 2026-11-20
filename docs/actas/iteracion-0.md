@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-20
 - **Rama:** `feature/i0-fundaciones` → `dev` → `test`
-- **Versión objetivo:** `v0.0.1`
+- **Versión:** `v0.0.1` (tag en `main`)
 - **Participantes:** Marcos Escobar, Mateo Sosa
 
 ## Objetivo
@@ -50,7 +50,7 @@ por servicio.
 | Métrica | Valor |
 |---|---|
 | Despliegues a producción | 0 (pendiente de publicar el repositorio y aprobar `produccion`) |
-| Tiempo desde el commit hasta `main` | Pendiente de la confirmación del usuario |
+| Tiempo desde el primer commit hasta `main` | Mismo día (2026-11-20), tras la confirmación del usuario |
 | Pipelines fallidos | No aplica (sin ejecuciones remotas) |
 | Fallos detectados y corregidos localmente | 1 (`pg_restore --no-owner`, ver `docs/devops/postmortem.md`) |
 
