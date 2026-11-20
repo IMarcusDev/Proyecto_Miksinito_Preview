@@ -52,7 +52,7 @@ def upgrade() -> None:
             sa.text(
                 "INSERT INTO persona (id_persona, cedula_cifrada, cedula_hash, cedula_ultimos4, "
                 "nombres, apellidos, fecha_nacimiento_cifrada, estado_verificacion, "
-                "fecha_verificacion) VALUES (:id, :cc, :ch, :u4, :n, :a, :fn, 'verificada', :f) "
+                "fecha_verificacion) VALUES (:id, :cc, :ch, :u4, :n, :a, :nacimiento, 'verificada', :f) "
                 "ON CONFLICT DO NOTHING"
             ).bindparams(
                 id=id_persona,
@@ -61,7 +61,7 @@ def upgrade() -> None:
                 u4=cedula[-4:],
                 n=nombres,
                 a=apellidos,
-                fn=cifrador.cifrar(nacimiento),
+                nacimiento=cifrador.cifrar(nacimiento),
                 f=ahora,
             )
         )
