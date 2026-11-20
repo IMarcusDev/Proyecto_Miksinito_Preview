@@ -1,0 +1,253 @@
+# Entorno de DESARROLLO. Requisito previo: python scripts/generar_secretos.py  (crea .env y secretos/)
+#   docker compose up -d --build            → stack completo
+#   docker compose --profile monitoreo up -d → agrega Prometheus y Grafana
+# Cada microservicio solo recibe las variables y credenciales que necesita (mínimo privilegio).
+name: casino-virtual
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-python: &python
+  restart: unless-stopped
+  secrets: [jwt_publica]
+  environment: &entorno-comun
+    ENTORNO: desarrollo
+    NIVEL_LOG: ${NIVEL_LOG:-INFO}
+    JWT_CLAVE_PUBLICA_ARCHIVO: /run/secrets/jwt_publica
+    TOKEN_SERVICIO: ${TOKEN_SERVICIO:?ejecuta scripts/generar_secretos.py}
+    WATCHFILES_FORCE_POLLING: "true"
+
+x-recarga: &recarga ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port $${PUERTO} --reload --no-access-log"]
+
+services:
+  # ------------------------------------------------------------------ bases de datos
+  bd_usuarios:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_usuarios
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_USUARIOS:?ejecuta scripts/generar_secretos.py}
+      CLAVE_MIGRADOR_USUARIOS: ${CLAVE_MIGRADOR_USUARIOS}
+      CLAVE_APP_USUARIOS: ${CLAVE_APP_USUARIOS}
+    ports: ["5433:5432"]
+    volumes:
+      - datos_usuarios:/var/lib/postgresql/data
+      - ./infra/postgres/bd_usuarios/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  bd_juegos:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_juegos
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_JUEGOS:?ejecuta scripts/generar_secretos.py}
+      CLAVE_MIGRADOR_ORQUESTADOR: ${CLAVE_MIGRADOR_ORQUESTADOR}
+      CLAVE_APP_ORQUESTADOR: ${CLAVE_APP_ORQUESTADOR}
+    ports: ["5434:5432"]
+    volumes:
+      - datos_juegos:/var/lib/postgresql/data
+      - ./infra/postgres/bd_juegos/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  bd_auditoria:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_auditoria
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_AUDITORIA:?ejecuta scripts/generar_secretos.py}
+      CLAVE_MIGRADOR_AUDITORIA: ${CLAVE_MIGRADOR_AUDITORIA}
+      CLAVE_APP_AUDITORIA: ${CLAVE_APP_AUDITORIA}
+      CLAVE_MIGRADOR_ESTADISTICAS: ${CLAVE_MIGRADOR_ESTADISTICAS}
+      CLAVE_APP_ESTADISTICAS: ${CLAVE_APP_ESTADISTICAS}
+    ports: ["5435:5432"]
+    volumes:
+      - datos_auditoria:/var/lib/postgresql/data
+      - ./infra/postgres/bd_auditoria/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  # ------------------------------------------------------------------ servicios externos simulados
+  mock-identidad:
+    <<: *python
+    build: ./mocks/identidad
+    image: casino-virtual/mock-identidad:dev
+    command: *recarga
+    ports: ["8009:8009"]
+    volumes: ["./mocks/identidad/app:/srv/app:ro"]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports: ["1025:1025", "8025:8025"]
+
+  # ------------------------------------------------------------------ microservicios
+  ms-usuarios:
+    <<: *python
+    build: ./services/usuarios
+    image: casino-virtual/ms-usuarios:dev
+    command: *recarga
+    secrets: [jwt_publica, jwt_privada]
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_usuarios:${CLAVE_APP_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_usuarios:${CLAVE_MIGRADOR_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      JWT_CLAVE_PRIVADA_ARCHIVO: /run/secrets/jwt_privada
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PUERTO: ${SMTP_PUERTO:-1025}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-no-responder@casino-virtual.local}
+    ports: ["8001:8001"]
+    volumes: ["./services/usuarios/app:/srv/app:ro", "./services/usuarios/migrations:/srv/migrations:ro"]
+    depends_on:
+      bd_usuarios: { condition: service_healthy }
+
+  ms-orquestador:
+    <<: *python
+    build: ./services/orquestador
+    image: casino-virtual/ms-orquestador:dev
+    command: *recarga
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_orquestador:${CLAVE_APP_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_orquestador:${CLAVE_MIGRADOR_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+    ports: ["8002:8002"]
+    volumes: ["./services/orquestador/app:/srv/app:ro", "./services/orquestador/migrations:/srv/migrations:ro"]
+    depends_on:
+      bd_juegos: { condition: service_healthy }
+
+  ms-tragamonedas:
+    <<: *python
+    build: ./services/tragamonedas
+    image: casino-virtual/ms-tragamonedas:dev
+    command: *recarga
+    ports: ["8003:8003"]
+    volumes: ["./services/tragamonedas/app:/srv/app:ro"]
+
+  ms-ruleta:
+    <<: *python
+    build: ./services/ruleta
+    image: casino-virtual/ms-ruleta:dev
+    command: *recarga
+    ports: ["8004:8004"]
+    volumes: ["./services/ruleta/app:/srv/app:ro"]
+
+  ms-blackjack:
+    <<: *python
+    build: ./services/blackjack
+    image: casino-virtual/ms-blackjack:dev
+    command: *recarga
+    ports: ["8005:8005"]
+    volumes: ["./services/blackjack/app:/srv/app:ro"]
+
+  ms-auditoria:
+    <<: *python
+    build: ./services/auditoria
+    image: casino-virtual/ms-auditoria:dev
+    command: *recarga
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_auditoria:${CLAVE_APP_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_auditoria:${CLAVE_MIGRADOR_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+    ports: ["8006:8006"]
+    volumes: ["./services/auditoria/app:/srv/app:ro", "./services/auditoria/migrations:/srv/migrations:ro"]
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+
+  ms-estadisticas:
+    <<: *python
+    build: ./services/estadisticas
+    image: casino-virtual/ms-estadisticas:dev
+    command: *recarga
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_estadisticas:${CLAVE_APP_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_estadisticas:${CLAVE_MIGRADOR_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+    ports: ["8007:8007"]
+    volumes: ["./services/estadisticas/app:/srv/app:ro", "./services/estadisticas/migrations:/srv/migrations:ro"]
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+      ms-auditoria: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ entrada
+  gateway:
+    <<: *python
+    build: ./gateway
+    image: casino-virtual/gateway:dev
+    command: *recarga
+    environment:
+      <<: *entorno-comun
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      URL_MS_ESTADISTICAS: http://ms-estadisticas:8007
+      URL_MS_TRAGAMONEDAS: http://ms-tragamonedas:8003
+      URL_MS_RULETA: http://ms-ruleta:8004
+      URL_MS_BLACKJACK: http://ms-blackjack:8005
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      CORS_ORIGENES: ${CORS_ORIGENES:-https://localhost,http://localhost:5173}
+      LIMITE_TASA_POR_MINUTO: ${LIMITE_TASA_POR_MINUTO:-300}
+    ports: ["8000:8000"]
+    volumes: ["./gateway/app:/srv/app:ro"]
+
+  frontend:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0"]
+    environment:
+      VITE_PROXY_API: http://gateway:8000
+      CHOKIDAR_USEPOLLING: "true"
+    ports: ["5173:5173"]
+    volumes:
+      - ./frontend:/app
+      - node_modules_frontend:/app/node_modules
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      FRONTEND_UPSTREAM: frontend:5173
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+    depends_on: [gateway, frontend]
+
+  # ------------------------------------------------------------------ monitoreo (perfil opcional)
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoreo]
+    ports: ["9090:9090"]
+    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: [monitoreo]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_CLAVE_ADMIN:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["3000:3000"]
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/tableros:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+
+secrets:
+  jwt_publica:
+    file: ./secretos/jwt_publica.pem
+  jwt_privada:
+    file: ./secretos/jwt_privada.pem
+
+volumes:
+  datos_usuarios:
+  datos_juegos:
+  datos_auditoria:
+  caddy_datos:
+  node_modules_frontend:

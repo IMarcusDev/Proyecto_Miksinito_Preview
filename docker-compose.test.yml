@@ -1,0 +1,173 @@
+# Entorno de PRUEBAS (pipeline ci-test y cd-main). Mismo stack que desarrollo, pero:
+#   - bases efímeras en tmpfs (sin volúmenes): cada ejecución parte de cero;
+#   - imágenes construidas desde el código, sin montajes ni recarga;
+#   - frontend en su imagen de producción (estáticos servidos por nginx).
+# Uso: docker compose -f docker-compose.test.yml up -d --build --wait
+name: casino-virtual-pruebas
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  tmpfs: ["/var/lib/postgresql/data"]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+
+x-python: &python
+  secrets: [jwt_publica]
+  environment: &entorno-comun
+    ENTORNO: pruebas
+    NIVEL_LOG: INFO
+    JWT_CLAVE_PUBLICA_ARCHIVO: /run/secrets/jwt_publica
+    TOKEN_SERVICIO: ${TOKEN_SERVICIO:?ejecuta scripts/generar_secretos.py}
+
+services:
+  bd_usuarios:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_usuarios
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_USUARIOS}
+      CLAVE_MIGRADOR_USUARIOS: ${CLAVE_MIGRADOR_USUARIOS}
+      CLAVE_APP_USUARIOS: ${CLAVE_APP_USUARIOS}
+    ports: ["5433:5432"]
+    volumes: ["./infra/postgres/bd_usuarios/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro"]
+
+  bd_juegos:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_juegos
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_JUEGOS}
+      CLAVE_MIGRADOR_ORQUESTADOR: ${CLAVE_MIGRADOR_ORQUESTADOR}
+      CLAVE_APP_ORQUESTADOR: ${CLAVE_APP_ORQUESTADOR}
+    ports: ["5434:5432"]
+    volumes: ["./infra/postgres/bd_juegos/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro"]
+
+  bd_auditoria:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_auditoria
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_AUDITORIA}
+      CLAVE_MIGRADOR_AUDITORIA: ${CLAVE_MIGRADOR_AUDITORIA}
+      CLAVE_APP_AUDITORIA: ${CLAVE_APP_AUDITORIA}
+      CLAVE_MIGRADOR_ESTADISTICAS: ${CLAVE_MIGRADOR_ESTADISTICAS}
+      CLAVE_APP_ESTADISTICAS: ${CLAVE_APP_ESTADISTICAS}
+    ports: ["5435:5432"]
+    volumes: ["./infra/postgres/bd_auditoria/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro"]
+
+  mock-identidad:
+    <<: *python
+    build: ./mocks/identidad
+    ports: ["8009:8009"]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["1025:1025", "8025:8025"]
+
+  ms-usuarios:
+    <<: *python
+    build: ./services/usuarios
+    secrets: [jwt_publica, jwt_privada]
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_usuarios:${CLAVE_APP_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_usuarios:${CLAVE_MIGRADOR_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      JWT_CLAVE_PRIVADA_ARCHIVO: /run/secrets/jwt_privada
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      SMTP_HOST: mailpit
+      SMTP_PUERTO: "1025"
+    ports: ["8001:8001"]
+    depends_on:
+      bd_usuarios: { condition: service_healthy }
+
+  ms-orquestador:
+    <<: *python
+    build: ./services/orquestador
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_orquestador:${CLAVE_APP_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_orquestador:${CLAVE_MIGRADOR_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+    ports: ["8002:8002"]
+    depends_on:
+      bd_juegos: { condition: service_healthy }
+
+  ms-tragamonedas:
+    <<: *python
+    build: ./services/tragamonedas
+    ports: ["8003:8003"]
+
+  ms-ruleta:
+    <<: *python
+    build: ./services/ruleta
+    ports: ["8004:8004"]
+
+  ms-blackjack:
+    <<: *python
+    build: ./services/blackjack
+    ports: ["8005:8005"]
+
+  ms-auditoria:
+    <<: *python
+    build: ./services/auditoria
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_auditoria:${CLAVE_APP_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_auditoria:${CLAVE_MIGRADOR_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+    ports: ["8006:8006"]
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+
+  ms-estadisticas:
+    <<: *python
+    build: ./services/estadisticas
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_estadisticas:${CLAVE_APP_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_estadisticas:${CLAVE_MIGRADOR_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+    ports: ["8007:8007"]
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+      ms-auditoria: { condition: service_healthy }
+
+  gateway:
+    <<: *python
+    build: ./gateway
+    environment:
+      <<: *entorno-comun
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      URL_MS_ESTADISTICAS: http://ms-estadisticas:8007
+      URL_MS_TRAGAMONEDAS: http://ms-tragamonedas:8003
+      URL_MS_RULETA: http://ms-ruleta:8004
+      URL_MS_BLACKJACK: http://ms-blackjack:8005
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      CORS_ORIGENES: https://localhost,http://localhost:5173
+      LIMITE_TASA_POR_MINUTO: "100000"
+    ports: ["8000:8000"]
+
+  frontend:
+    build: ./frontend
+    ports: ["8080:8080"]
+
+  caddy:
+    image: caddy:2.8-alpine
+    environment:
+      FRONTEND_UPSTREAM: frontend:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on: [gateway, frontend]
+
+secrets:
+  jwt_publica:
+    file: ./secretos/jwt_publica.pem
+  jwt_privada:
+    file: ./secretos/jwt_privada.pem

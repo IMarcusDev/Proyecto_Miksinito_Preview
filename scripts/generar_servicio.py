@@ -101,9 +101,7 @@ def generar(servicio: Servicio, forzar: bool = False) -> Path:
             raise FileExistsError(f"{servicio.ruta} ya existe; usa --forzar para sobrescribir")
         shutil.rmtree(destino)
 
-    shutil.copytree(
-        PLANTILLA, destino, ignore=shutil.ignore_patterns(*IGNORAR), dirs_exist_ok=True
-    )
+    shutil.copytree(PLANTILLA, destino, ignore=shutil.ignore_patterns(*IGNORAR), dirs_exist_ok=True)
     if not servicio.con_bd:
         for relativa in SOLO_CON_BD:
             ruta = destino / relativa
@@ -113,7 +111,9 @@ def generar(servicio: Servicio, forzar: bool = False) -> Path:
                 ruta.unlink()
 
     for archivo in destino.rglob("*"):
-        if archivo.is_file() and (archivo.suffix in EXTENSIONES_TEXTO or archivo.name == "Dockerfile"):
+        if archivo.is_file() and (
+            archivo.suffix in EXTENSIONES_TEXTO or archivo.name == "Dockerfile"
+        ):
             texto = procesar_bloques(archivo.read_text(encoding="utf-8"), servicio.con_bd)
             for marcador, valor in servicio.reemplazos().items():
                 texto = texto.replace(marcador, valor)
@@ -128,8 +128,10 @@ def formatear(destino: Path) -> None:
         print("  aviso: ruff no está instalado; ejecuta `ruff format` en el servicio generado")
         return
     ruff = [sys.executable, "-m", "ruff"]
-    subprocess.run([*ruff, "check", "--select", "I", "--fix", "--quiet", "."], cwd=destino, check=True)  # noqa: S603
-    subprocess.run([*ruff, "format", "--quiet", "."], cwd=destino, check=True)  # noqa: S603
+    subprocess.run(
+        [*ruff, "check", "--select", "I", "--fix", "--quiet", "."], cwd=destino, check=True
+    )
+    subprocess.run([*ruff, "format", "--quiet", "."], cwd=destino, check=True)
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -144,14 +146,17 @@ def main(argumentos: list[str] | None = None) -> int:
     if desconocidos:
         analizador.error(f"servicios desconocidos: {', '.join(sorted(desconocidos))}")
 
-    seleccion = list(catalogo.values()) if opciones.todos else [catalogo[n] for n in opciones.nombres]
+    seleccion = (
+        list(catalogo.values()) if opciones.todos else [catalogo[n] for n in opciones.nombres]
+    )
     for servicio in seleccion:
         destino = RAIZ / servicio.ruta
         if opciones.todos and destino.exists() and any(destino.iterdir()) and not opciones.forzar:
             print(f"= {servicio.ruta} (ya existe)")
             continue
         generar(servicio, opciones.forzar)
-        print(f"+ {servicio.ruta} ({'con' if servicio.con_bd else 'sin'} BD, puerto {servicio.puerto})")
+        tipo = "con BD" if servicio.con_bd else "sin BD"
+        print(f"+ {servicio.ruta} ({tipo}, puerto {servicio.puerto})")
     return 0
 
 

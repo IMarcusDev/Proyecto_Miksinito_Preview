@@ -1,0 +1,16 @@
+# Configuración de ruff para el código transversal (scripts/ y tests/ de la raíz).
+# Cada servicio tiene la suya en su pyproject.toml, que tiene prioridad dentro de su carpeta.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["templates", "frontend", "services", "gateway", "mocks"]
+
+[lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "S", "SIM", "C4", "RUF", "ASYNC"]
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"scripts/**" = ["S603", "T201"]
+
+[lint.isort]
+known-first-party = ["tests"]

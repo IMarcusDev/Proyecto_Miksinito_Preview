@@ -1,0 +1,72 @@
+{
+  "uid": "casino-operacion",
+  "title": "Casino Virtual · Operación",
+  "tags": ["casino-virtual", "kpi-08"],
+  "timezone": "America/Guayaquil",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Servicios arriba",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum(up{job=\"casino-virtual\"})", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latencia p95 por endpoint (s) · objetivo ≤ 2 s (RNF-01)",
+      "gridPos": { "x": 6, "y": 0, "w": 18, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 2 }] }
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, servicio, handler) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{servicio}} {{handler}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Tasa de errores 5xx por servicio",
+      "gridPos": { "x": 0, "y": 9, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [
+        {
+          "expr": "sum by (servicio) (rate(http_requests_total{status=\"5xx\"}[5m])) / clamp_min(sum by (servicio) (rate(http_requests_total[5m])), 1e-9)",
+          "legendFormat": "{{servicio}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Solicitudes por minuto",
+      "gridPos": { "x": 12, "y": 9, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (servicio) (rate(http_requests_total[1m])) * 60", "legendFormat": "{{servicio}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "state-timeline",
+      "title": "Estado de cada servicio",
+      "gridPos": { "x": 0, "y": 17, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "up{job=\"casino-virtual\"}", "legendFormat": "{{servicio}}", "refId": "A" }]
+    }
+  ]
+}

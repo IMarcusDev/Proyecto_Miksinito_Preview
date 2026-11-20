@@ -1,0 +1,178 @@
+# Entorno de PRODUCCIÓN local con las imágenes publicadas en GHCR (sección 7.3).
+# No monta código ni expone bases de datos ni servicios internos: solo Caddy (80/443).
+#   VERSION=0.0.1 REGISTRO=ghcr.io/<propietario> docker compose -f docker-compose.prod.yml up -d
+# Lo usan scripts/desplegar_produccion.sh y scripts/revertir.sh.
+name: casino-virtual-produccion
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-python: &python
+  restart: unless-stopped
+  secrets: [jwt_publica]
+  environment: &entorno-comun
+    ENTORNO: produccion
+    NIVEL_LOG: ${NIVEL_LOG:-INFO}
+    VERSION: ${VERSION:?indica la versión a desplegar}
+    JWT_CLAVE_PUBLICA_ARCHIVO: /run/secrets/jwt_publica
+    TOKEN_SERVICIO: ${TOKEN_SERVICIO:?falta TOKEN_SERVICIO}
+
+services:
+  bd_usuarios:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_usuarios
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_USUARIOS:?falta la clave}
+      CLAVE_MIGRADOR_USUARIOS: ${CLAVE_MIGRADOR_USUARIOS}
+      CLAVE_APP_USUARIOS: ${CLAVE_APP_USUARIOS}
+    volumes:
+      - prod_datos_usuarios:/var/lib/postgresql/data
+      - ./infra/postgres/bd_usuarios/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  bd_juegos:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_juegos
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_JUEGOS:?falta la clave}
+      CLAVE_MIGRADOR_ORQUESTADOR: ${CLAVE_MIGRADOR_ORQUESTADOR}
+      CLAVE_APP_ORQUESTADOR: ${CLAVE_APP_ORQUESTADOR}
+    volumes:
+      - prod_datos_juegos:/var/lib/postgresql/data
+      - ./infra/postgres/bd_juegos/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  bd_auditoria:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: bd_auditoria
+      POSTGRES_USER: ${PG_ADMIN_USUARIO:-postgres_admin}
+      POSTGRES_PASSWORD: ${PG_ADMIN_CLAVE_AUDITORIA:?falta la clave}
+      CLAVE_MIGRADOR_AUDITORIA: ${CLAVE_MIGRADOR_AUDITORIA}
+      CLAVE_APP_AUDITORIA: ${CLAVE_APP_AUDITORIA}
+      CLAVE_MIGRADOR_ESTADISTICAS: ${CLAVE_MIGRADOR_ESTADISTICAS}
+      CLAVE_APP_ESTADISTICAS: ${CLAVE_APP_ESTADISTICAS}
+    volumes:
+      - prod_datos_auditoria:/var/lib/postgresql/data
+      - ./infra/postgres/bd_auditoria/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  mock-identidad:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-mock-identidad:${VERSION}
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+
+  ms-usuarios:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-usuarios:${VERSION}
+    secrets: [jwt_publica, jwt_privada]
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_usuarios:${CLAVE_APP_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_usuarios:${CLAVE_MIGRADOR_USUARIOS}@bd_usuarios:5432/bd_usuarios
+      JWT_CLAVE_PRIVADA_ARCHIVO: /run/secrets/jwt_privada
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PUERTO: ${SMTP_PUERTO:-1025}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-no-responder@casino-virtual.local}
+    depends_on:
+      bd_usuarios: { condition: service_healthy }
+
+  ms-orquestador:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-orquestador:${VERSION}
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_orquestador:${CLAVE_APP_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_orquestador:${CLAVE_MIGRADOR_ORQUESTADOR}@bd_juegos:5432/bd_juegos
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+    depends_on:
+      bd_juegos: { condition: service_healthy }
+
+  ms-tragamonedas:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-tragamonedas:${VERSION}
+
+  ms-ruleta:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-ruleta:${VERSION}
+
+  ms-blackjack:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-blackjack:${VERSION}
+
+  ms-auditoria:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-auditoria:${VERSION}
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_auditoria:${CLAVE_APP_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_auditoria:${CLAVE_MIGRADOR_AUDITORIA}@bd_auditoria:5432/bd_auditoria
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+
+  ms-estadisticas:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-ms-estadisticas:${VERSION}
+    environment:
+      <<: *entorno-comun
+      URL_BD: postgresql+asyncpg://app_estadisticas:${CLAVE_APP_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_BD_MIGRACION: postgresql+asyncpg://migrador_estadisticas:${CLAVE_MIGRADOR_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+    depends_on:
+      bd_auditoria: { condition: service_healthy }
+      ms-auditoria: { condition: service_healthy }
+
+  gateway:
+    <<: *python
+    image: ${REGISTRO}/casino-virtual-gateway:${VERSION}
+    environment:
+      <<: *entorno-comun
+      URL_MS_USUARIOS: http://ms-usuarios:8001
+      URL_MS_ORQUESTADOR: http://ms-orquestador:8002
+      URL_MS_AUDITORIA: http://ms-auditoria:8006
+      URL_MS_ESTADISTICAS: http://ms-estadisticas:8007
+      URL_MS_TRAGAMONEDAS: http://ms-tragamonedas:8003
+      URL_MS_RULETA: http://ms-ruleta:8004
+      URL_MS_BLACKJACK: http://ms-blackjack:8005
+      URL_MOCK_IDENTIDAD: http://mock-identidad:8009
+      CORS_ORIGENES: https://localhost
+      LIMITE_TASA_POR_MINUTO: ${LIMITE_TASA_POR_MINUTO:-300}
+
+  frontend:
+    image: ${REGISTRO}/casino-virtual-frontend:${VERSION}
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      FRONTEND_UPSTREAM: frontend:8080
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - prod_caddy_datos:/data
+    depends_on: [gateway, frontend]
+
+secrets:
+  jwt_publica:
+    file: ./secretos/jwt_publica.pem
+  jwt_privada:
+    file: ./secretos/jwt_privada.pem
+
+volumes:
+  prod_datos_usuarios:
+  prod_datos_juegos:
+  prod_datos_auditoria:
+  prod_caddy_datos:
