@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "resultado": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Resultado",
+      "type": "array"
+    },
+    "premio": {
+      "title": "Premio",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "resultado",
+    "premio"
+  ],
+  "title": "JugadaRespuesta",
+  "type": "object"
+}

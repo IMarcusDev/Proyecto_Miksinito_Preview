@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/** Mesa del lobby. En la I1 los juegos aún no están habilitados (llegan en la I2 y la I3). */
+import BotonBase from '@/components/base/BotonBase.vue'
 import InsigniaEstado from '@/components/base/InsigniaEstado.vue'
+import { RUTAS } from '@/router/nombres'
 
 defineProps<{
   juego: 'tragamonedas' | 'ruleta' | 'blackjack'
@@ -111,6 +112,9 @@ defineProps<{
       <p class="juego__minima">
         Apuesta mínima: <span class="cifra">{{ apuestaMinima }}</span> fichas
       </p>
+      <BotonBase v-if="disponible && juego === 'tragamonedas'" :to="{ name: RUTAS.tragamonedas }">
+        Jugar tragamonedas
+      </BotonBase>
     </div>
   </article>
 </template>
