@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "monto": {
+      "exclusiveMinimum": 0,
+      "title": "Monto",
+      "type": "integer"
+    },
+    "minimo": {
+      "exclusiveMinimum": 0,
+      "title": "Minimo",
+      "type": "integer"
+    },
+    "maximo": {
+      "exclusiveMinimum": 0,
+      "title": "Maximo",
+      "type": "integer"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "pagos": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Pagos",
+      "type": "object"
+    }
+  },
+  "required": [
+    "monto",
+    "minimo",
+    "maximo",
+    "version",
+    "pagos"
+  ],
+  "title": "JugadaEntrada",
+  "type": "object"
+}

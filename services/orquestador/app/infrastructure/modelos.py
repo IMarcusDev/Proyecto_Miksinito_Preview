@@ -5,6 +5,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -116,6 +117,10 @@ class Partida(Base):
     monto_premio: Mapped[int] = mapped_column(server_default=text("0"))
     fecha_inicio: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     fecha_cierre: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    fase_saga: Mapped[str] = mapped_column(String(20), server_default="debito")
+    ip_origen: Mapped[str] = mapped_column(String(45), server_default="0.0.0.0")  # noqa: S104
+    saldo_final: Mapped[dict[str, int] | None] = mapped_column(JSON)
+    rechazo: Mapped[dict[str, str | None] | None] = mapped_column(JSON)
 
 
 class Apuesta(Base):

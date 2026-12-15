@@ -19,10 +19,13 @@ class Configuracion(BaseSettings):
 
     url_bd: str = "postgresql+asyncpg://app_orquestador@localhost:5434/bd_juegos"
     url_bd_migracion: str | None = None
-    tamano_pool: int = 10
-    max_desborde_pool: int = 5
+    # El rol de aplicación admite 40 conexiones. Se deja margen para otros procesos.
+    tamano_pool: int = 24
+    max_desborde_pool: int = 4
 
     timeout_http_segundos: float = 5.0
+    url_ms_usuarios: str = "http://localhost:8001"
+    url_ms_auditoria: str = "http://localhost:8006"
 
     jwt_clave_publica: str = ""
     jwt_clave_publica_archivo: Path | None = None

@@ -1,6 +1,6 @@
 # ADR-007 · Probabilidades del tragamonedas
 
-**Estado:** Propuesto, pendiente de confirmación de D-02.
+**Estado:** Aceptado. El usuario confirmó D-02 y la distribución equiprobable de la versión inicial.
 
 **Alcance:** HU-06, RF-08 y RN-15.
 

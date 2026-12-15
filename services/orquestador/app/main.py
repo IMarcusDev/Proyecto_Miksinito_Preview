@@ -1,7 +1,8 @@
 """Composición de la aplicación: routers, middlewares, manejo de errores y ciclo de vida."""
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -9,6 +10,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from app.api.errores import registrar_manejadores_error
 from app.api.juegos import router as router_juegos
 from app.api.salud import router as router_salud
+from app.application.partidas import reconciliar_periodicamente
 from app.infrastructure.bd import cerrar_motor
 from app.infrastructure.configuracion import obtener_configuracion
 from app.infrastructure.http import cerrar_cliente_http
@@ -19,9 +21,15 @@ RUTAS_OPERACION = frozenset({"/salud", "/metricas"})
 
 @asynccontextmanager
 async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
-    yield
-    await cerrar_cliente_http()
-    await cerrar_motor()
+    tarea = asyncio.create_task(reconciliar_periodicamente())
+    try:
+        yield
+    finally:
+        tarea.cancel()
+        with suppress(asyncio.CancelledError):
+            await tarea
+        await cerrar_cliente_http()
+        await cerrar_motor()
 
 
 def crear_aplicacion() -> FastAPI:
