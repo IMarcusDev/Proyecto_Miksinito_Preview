@@ -39,6 +39,12 @@ export const rutas: RouteRecordRaw[] = [
     meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Lobby' },
   },
   {
+    path: '/juegos/tragamonedas',
+    name: RUTAS.tragamonedas,
+    component: () => import('@/views/TragamonedasView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Tragamonedas' },
+  },
+  {
     path: '/billetera',
     name: RUTAS.billetera,
     component: () => import('@/views/BilleteraView.vue'),
