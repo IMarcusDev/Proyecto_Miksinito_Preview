@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import pg from 'pg'
+import { expect, type Page } from '@playwright/test'
 
 const RAIZ = resolve(import.meta.dirname, '..', '..', '..')
 
@@ -13,7 +14,10 @@ function variables(): Record<string, string> {
     .split('\n')
     .filter((l) => /^[A-Z][A-Z0-9_]*=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()] as const)
-  return { ...Object.fromEntries(pares), ...(process.env as Record<string, string>) }
+  return {
+    ...Object.fromEntries(pares),
+    ...(process.env as Record<string, string>),
+  }
 }
 
 function digitoVerificador(nueve: string): number {
@@ -62,8 +66,12 @@ export function nuevoAspirante(anios = 20): Aspirante {
 export async function codigoDeCorreo(correo: string): Promise<string> {
   const url = process.env.URL_MAILPIT ?? 'http://localhost:8025'
   for (let intento = 0; intento < 40; intento++) {
-    const respuesta = await fetch(`${url}/api/v1/search?query=${encodeURIComponent(`to:"${correo}"`)}`)
-    const datos = (await respuesta.json()) as { messages?: { Subject: string }[] }
+    const respuesta = await fetch(
+      `${url}/api/v1/search?query=${encodeURIComponent(`to:"${correo}"`)}`,
+    )
+    const datos = (await respuesta.json()) as {
+      messages?: { Subject: string }[]
+    }
     const codigo = datos.messages?.[0]?.Subject.match(/^(\d{6})/)?.[1]
     if (codigo) return codigo
     await new Promise((r) => setTimeout(r, 500))
@@ -85,7 +93,10 @@ export async function registrarComprasAnteriores(correo: string, montos: number[
   })
   await cliente.connect()
   try {
-    const { rows } = await cliente.query<{ id_billetera: string; saldo_regular: number }>(
+    const { rows } = await cliente.query<{
+      id_billetera: string
+      saldo_regular: number
+    }>(
       'SELECT b.id_billetera, b.saldo_regular FROM billetera b JOIN usuario u ON u.id_usuario = b.id_usuario WHERE u.correo = $1',
       [correo],
     )
@@ -109,4 +120,102 @@ export async function registrarComprasAnteriores(correo: string, montos: number[
   } finally {
     await cliente.end()
   }
+}
+
+export async function gastarBonoAnterior(correo: string): Promise<void> {
+  const cliente = new pg.Client({
+    host: 'localhost',
+    port: 5433,
+    user: 'app_usuarios',
+    password: variables().CLAVE_APP_USUARIOS,
+    database: 'bd_usuarios',
+  })
+  await cliente.connect()
+  try {
+    await cliente.query(
+      `WITH bono AS (
+      SELECT b.id_billetera, b.saldo_promocional FROM billetera b JOIN usuario u USING (id_usuario)
+      WHERE u.correo = $1 AND b.saldo_promocional > 0
+    ), gasto AS (
+      INSERT INTO transaccion (id_transaccion, id_billetera, tipo_transaccion, tipo_ficha,
+        monto_fichas, saldo_resultante, fecha_transaccion)
+      SELECT $2, id_billetera, 'apuesta', 'promocional', saldo_promocional, 0, now() - interval '1 day'
+      FROM bono RETURNING id_billetera
+    ) UPDATE billetera SET saldo_promocional = 0 WHERE id_billetera IN (SELECT id_billetera FROM gasto)`,
+      [correo, randomUUID()],
+    )
+  } finally {
+    await cliente.end()
+  }
+}
+
+export async function conTiradaDeterminista(probar: () => Promise<void>): Promise<void> {
+  const cliente = new pg.Client({
+    host: 'localhost',
+    port: 5434,
+    user: 'app_orquestador',
+    password: variables().CLAVE_APP_ORQUESTADOR,
+    database: 'bd_juegos',
+  })
+  await cliente.connect()
+  try {
+    await cliente.query('SELECT pg_advisory_lock(60204)')
+    const { rows } = await cliente.query<{ ruta_servicio: string }>(
+      "SELECT ruta_servicio FROM juego WHERE nombre_juego = 'Tragamonedas'",
+    )
+    const ruta = rows[0]?.ruta_servicio
+    if (!ruta) throw new Error('El catálogo debe incluir el tragamonedas')
+    await cliente.query("UPDATE juego SET ruta_servicio = $1 WHERE nombre_juego = 'Tragamonedas'", [
+      process.env.URL_JUEGO_PRUEBA ?? 'http://juego-prueba:8010',
+    ])
+    try {
+      await probar()
+    } finally {
+      await cliente.query(
+        "UPDATE juego SET ruta_servicio = $1 WHERE nombre_juego = 'Tragamonedas'",
+        [ruta],
+      )
+    }
+  } finally {
+    await cliente.end()
+  }
+}
+
+export async function sinDesbordeHorizontal(pagina: Page): Promise<void> {
+  const desborde = await pagina.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(desborde).toBeLessThanOrEqual(0)
+}
+
+export async function registrar(pagina: Page, a: Aspirante): Promise<void> {
+  await pagina.goto('/registro')
+  await pagina.getByLabel('Nombres', { exact: true }).fill(a.nombres)
+  await pagina.getByLabel('Apellidos', { exact: true }).fill(a.apellidos)
+  await pagina.getByLabel('Cédula de identidad', { exact: true }).fill(a.cedula)
+  await pagina.getByLabel('Fecha de nacimiento', { exact: true }).fill(a.fechaNacimiento)
+  await pagina.getByLabel('Correo electrónico', { exact: true }).fill(a.correo)
+  await pagina.getByLabel('Nombre de usuario', { exact: true }).fill(a.usuario)
+  await pagina.getByLabel('Contraseña', { exact: true }).fill(a.contrasena)
+  await pagina.getByLabel('Confirmar contraseña', { exact: true }).fill(a.contrasena)
+  await pagina.getByText('Acepto el tratamiento de mis datos personales').click()
+  await sinDesbordeHorizontal(pagina)
+  await pagina.getByRole('button', { name: 'Crear cuenta' }).click()
+}
+
+export async function activarEIngresar(pagina: Page, a: Aspirante): Promise<void> {
+  await expect(pagina).toHaveURL(/\/verificacion/)
+  const codigo = await codigoDeCorreo(a.correo)
+  await pagina.getByLabel('Dígito 1 de 6', { exact: true }).fill(codigo)
+  await expect(pagina.getByRole('heading', { name: 'Cuenta activa' })).toBeVisible()
+  await expect(pagina.getByText('150')).toBeVisible()
+  await pagina.getByRole('button', { name: 'Iniciar sesión' }).click()
+  await pagina.getByLabel('Contraseña', { exact: true }).fill(a.contrasena)
+  await pagina.getByRole('button', { name: 'Ingresar' }).click()
+  await expect(pagina).toHaveURL(/\/lobby$/)
+}
+
+export async function registrarYActivarJugador(pagina: Page, jugador: Aspirante): Promise<void> {
+  await registrar(pagina, jugador)
+  await activarEIngresar(pagina, jugador)
 }

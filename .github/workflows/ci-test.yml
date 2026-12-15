@@ -132,7 +132,7 @@ jobs:
         env:
           CI: "true"
           URL_BASE: https://localhost
-          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 1' }}
+          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 2' }}
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
@@ -140,7 +140,7 @@ jobs:
           if [ "${{ inputs.e2e_completas }}" = "true" ]; then npx playwright test
           else npx playwright test --grep "$E2E_ITERACION"; fi
 
-      # Concurrencia de la billetera (CP-11, CP-R03): se activa en la I2.
+      # CP-11 y CP-R03 se ejecutan con tests/api en el paso de contrato y API.
 
       - name: Logs de los contenedores si algo falla
         if: failure()
