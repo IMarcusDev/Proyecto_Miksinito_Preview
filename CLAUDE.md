@@ -20,7 +20,7 @@ E: permisos). Requisitos completos: `docs/requisitos/definicion_proyecto_y_requi
 |---|---|---|---|
 | I0 Fundaciones DevOps | Terminada y fusionada en `dev`, `test` y `main` (confirmado por el usuario el 2026-11-20) | `v0.0.1` (tag local) | Sin remoto: los pipelines están escritos y validados con actionlint, pero aún no se ejecutaron en GitHub. |
 | I1 Registro, acceso, compra, auditoría | Terminada y fusionada en `dev`, `test` y `main` | `v0.1.0` (tag local) | D-01 resuelta: cifrado + hash (ADR-006). |
-| I2 Orquestador y tragamonedas | En curso en `feature/i2-orquestador` | `v0.2.0` | Catálogo, esquema de juego e historiales. Confirmación pendiente de **D-02** y **D-03**. |
+| I2 Orquestador y tragamonedas | En validación en `feature/i2-orquestador` | `v0.2.0` previsto | D-02 y D-03 confirmadas en ADR-007 y ADR-008. PA-04 y PA-05 pasan por HTTPS. |
 | I3 Ruleta y blackjack | Pendiente | `v0.3.0` | Preguntar **D-04**. |
 | I4 Juego responsable, admin, auditor | Pendiente | `v0.4.0` | Preguntar **D-05**. |
 | Cierre | Pendiente | `v1.0.0` | |
@@ -49,6 +49,11 @@ cobertura). El gateway agrega `application/enrutamiento.py`, `application/salud_
 
 ## Convenciones clave
 
+- **Iteración 2 (juegos):** el orquestador expone `/juegos/{catalogo,sesiones,apuestas,historial}`.
+  `id_partida` es la clave de reintento del cliente y la saga persiste cada fase. El motor de juego se
+  resuelve desde `juego.ruta_servicio` e implementa `/interno/juego/resolver`. La billetera añade
+  `/interno/billetera/movimientos` y confirma cada débito, premio o devolución junto con su historial.
+  Las rutas internas requieren el token de servicio.
 - **Iteración 1 (cuentas):** ms-usuarios expone `/usuarios/{registro,activacion,activacion/reenvio,
   sesion,sesion/renovar,sesion/cierre,yo}` y `/billetera/{saldo,paquetes,compras,movimientos}`.
   Los casos de uso viven en `app/application/{cuentas,acceso,billetera}.py` con puertos en
