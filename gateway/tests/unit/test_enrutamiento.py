@@ -49,8 +49,32 @@ def test_servicio_sin_url_configurada_no_se_enruta() -> None:
         Enrutador({"ms-usuarios": "http://u"}).resolver("juegos", "")
 
 
-def test_las_rutas_son_privadas_por_defecto() -> None:
-    assert not Enrutador(URLS).es_publica("POST", "/api/usuarios/registro")
+@pytest.mark.parametrize(
+    ("metodo", "ruta"),
+    [
+        ("GET", "/api/billetera/saldo"),
+        ("POST", "/api/billetera/compras"),
+        ("GET", "/api/usuarios/yo"),
+        ("POST", "/api/usuarios/sesion/renovar"),
+        ("GET", "/api/auditoria/eventos"),
+    ],
+)
+def test_las_rutas_son_privadas_por_defecto(metodo: str, ruta: str) -> None:
+    assert not Enrutador(URLS).es_publica(metodo, ruta)
+
+
+@pytest.mark.parametrize(
+    ("metodo", "ruta"),
+    [
+        ("POST", "/api/usuarios/registro"),
+        ("POST", "/api/usuarios/activacion"),
+        ("POST", "/api/usuarios/activacion/reenvio"),
+        ("POST", "/api/usuarios/sesion"),
+        ("GET", "/api/juegos/tabla-pagos"),
+    ],
+)
+def test_operaciones_del_visitante_son_publicas(metodo: str, ruta: str) -> None:
+    assert Enrutador(URLS).es_publica(metodo, ruta)
 
 
 def test_ruta_publica_coincide_por_metodo_y_patron() -> None:

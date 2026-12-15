@@ -26,6 +26,9 @@ class Configuracion(BaseSettings):
 
     token_servicio: str = ""
 
+    # Demora de la cédula "sin respuesta" (mayor que el timeout de 10 s de ms-usuarios).
+    retardo_sin_respuesta_segundos: float = 15.0
+
     def clave_publica_jwt(self) -> str:
         """Devuelve la clave pública PEM desde el archivo (secreto montado) o la variable."""
         if self.jwt_clave_publica_archivo and self.jwt_clave_publica_archivo.is_file():

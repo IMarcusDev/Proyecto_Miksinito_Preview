@@ -46,7 +46,10 @@ scripts/esperar_salud.sh                  # espera a que /api/salud informe todo
 - Aplicación: <https://localhost> (acepta el certificado local o ejecuta
   `docker compose exec caddy caddy trust`).
 - Estado de los servicios: <https://localhost/estado>.
-- Correos de activación: <http://localhost:8025>.
+- Correos de activación: <http://localhost:8025> (Mailpit).
+- Cuentas de prueba: el administrador y el auditor están en `.env` (`ADMIN_PRUEBA_*`,
+  `AUDITOR_PRUEBA_*`); agrega su secreto TOTP a una app autenticadora. Para registrar
+  jugadores usa las cédulas de `mocks/identidad/README.md`.
 - Monitoreo: `docker compose --profile monitoreo up -d` → Grafana en <http://localhost:3000>.
 
 ## Pruebas
