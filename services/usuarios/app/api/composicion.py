@@ -101,7 +101,8 @@ def obtener_auditoria() -> PublicadorAuditoria:
 
 def ip_de(solicitud: Request) -> str:
     """IP del cliente (uvicorn aplica el X-Forwarded-For que fija el gateway)."""
-    return solicitud.client.host if solicitud.client else "0.0.0.0"  # noqa: S104
+    # Valor de auditoría cuando la solicitud no tiene dirección de cliente.
+    return solicitud.client.host if solicitud.client else "0.0.0.0"  # noqa: S104  # nosec B104
 
 
 Unidad = Annotated[FabricaUnidadDeTrabajo, Depends(obtener_unidad)]

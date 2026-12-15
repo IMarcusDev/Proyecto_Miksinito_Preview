@@ -43,7 +43,8 @@ Registrar = Annotated[RegistrarEvento, Depends(obtener_registrar)]
 
 def ip_de(solicitud: Request) -> str:
     """IP del cliente (uvicorn ya aplica el X-Forwarded-For que fija el gateway)."""
-    return solicitud.client.host if solicitud.client else "0.0.0.0"  # noqa: S104
+    # Valor de auditoría cuando la solicitud no tiene dirección de cliente.
+    return solicitud.client.host if solicitud.client else "0.0.0.0"  # noqa: S104  # nosec B104
 
 
 async def requiere_auditor(

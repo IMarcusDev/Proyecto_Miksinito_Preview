@@ -96,7 +96,8 @@ async def registrar_apuesta(
     try:
         ip = str(ip_address(solicitud.client.host if solicitud.client else ""))
     except ValueError:
-        ip = "0.0.0.0"  # noqa: S104
+        # Valor de auditoría para una dirección de cliente ausente o inválida.
+        ip = "0.0.0.0"  # noqa: S104  # nosec B104
     partida = await partidas.registrar_apuesta(
         db,
         UUID(jugador.id_usuario),
