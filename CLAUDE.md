@@ -19,8 +19,8 @@ E: permisos). Requisitos completos: `docs/requisitos/definicion_proyecto_y_requi
 | Iteración | Estado | Versión | Notas |
 |---|---|---|---|
 | I0 Fundaciones DevOps | Terminada y fusionada en `dev`, `test` y `main` (confirmado por el usuario el 2026-11-20) | `v0.0.1` (tag local) | Sin remoto: los pipelines están escritos y validados con actionlint, pero aún no se ejecutaron en GitHub. |
-| I1 Registro, acceso, compra, auditoría | Terminada en `feature/i1-*`, fusionada en `dev` y `test` | `v0.1.0` pendiente de confirmación para `main` | D-01 resuelta: cifrado + hash (ADR-006). |
-| I2 Orquestador y tragamonedas | Pendiente | `v0.2.0` | Preguntar **D-02** y **D-03**. |
+| I1 Registro, acceso, compra, auditoría | Terminada y fusionada en `dev`, `test` y `main` | `v0.1.0` (tag local) | D-01 resuelta: cifrado + hash (ADR-006). |
+| I2 Orquestador y tragamonedas | En curso en `feature/i2-orquestador` | `v0.2.0` | Catálogo, esquema de juego e historiales. Confirmación pendiente de **D-02** y **D-03**. |
 | I3 Ruleta y blackjack | Pendiente | `v0.3.0` | Preguntar **D-04**. |
 | I4 Juego responsable, admin, auditor | Pendiente | `v0.4.0` | Preguntar **D-05**. |
 | Cierre | Pendiente | `v1.0.0` | |
