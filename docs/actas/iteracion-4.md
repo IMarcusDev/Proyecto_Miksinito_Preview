@@ -22,12 +22,13 @@
 | Pruebas transversales | 72 aprobadas en Docker y PostgreSQL. En la prueba concurrente se aceptaron 40 de 100 apuestas de 50 fichas regulares, con 2.000 fichas computadas y saldo conciliado. |
 | Playwright · CP-R07 | 36 pruebas por HTTPS. Las pantallas de Iteración 4 se ejecutaron a 360, 1366 y 1920 px. |
 | Vitest | 87 pruebas, 86,15 % de líneas y 82,30 % de ramas. |
-| Cobertura de servicios modificados | Billetera y usuarios 80,01 %, orquestador 80,88 %, auditoría 81,60 %, estadísticas 92,40 % y gateway 95,02 %. |
+| Cobertura de servicios modificados | Billetera y usuarios 80,01 %, orquestador 80,92 %, auditoría 81,60 %, estadísticas 92,40 % y gateway 95,02 %. |
 | Respaldo y restauración | Coincidieron los recuentos de 2.249 movimientos, 1.460 partidas y 5.594 eventos entre las bases originales y sus copias temporales. |
+| CP-R01 · Carga | 1.000 apuestas con 50 jugadores y cero fallos. El p95 local final fue 2,8 s, por encima del objetivo de 2 s. |
 
 ## Entrega
 
-La aprobación para fusionar en `main`, el tag y el Release `v0.4.0` siguen pendientes.
+El [PR #11](https://github.com/IMarcusDev/Proyecto_Miksinito_Preview/pull/11) se abrió como borrador hacia `dev`. Quedan pendientes la validación del umbral de rendimiento y la entrega por `test` y `main`, con confirmación previa para publicar `v0.4.0`.
 
 ## Decisión del cliente académico
 
