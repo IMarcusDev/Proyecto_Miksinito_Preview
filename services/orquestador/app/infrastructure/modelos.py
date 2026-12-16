@@ -120,7 +120,8 @@ class Partida(Base):
     fase_saga: Mapped[str] = mapped_column(String(20), server_default="debito")
     # Valor almacenado cuando el origen de la partida no está disponible.
     ip_origen: Mapped[str] = mapped_column(
-        String(45), server_default="0.0.0.0"  # noqa: S104  # nosec B104
+        String(45),
+        server_default="0.0.0.0",  # noqa: S104  # nosec B104
     )
     saldo_final: Mapped[dict[str, int] | None] = mapped_column(JSON)
     rechazo: Mapped[dict[str, str | None] | None] = mapped_column(JSON)
