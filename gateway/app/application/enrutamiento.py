@@ -46,9 +46,15 @@ TABLA_RUTAS: Final[tuple[Ruta, ...]] = (
     Ruta("estadisticas", "ms-estadisticas"),
 )
 
-# I0: aún no hay endpoints de negocio. En la I1 se agregan registro, activación,
-# inicio de sesión y tabla de pagos (únicas operaciones del visitante).
-RUTAS_PUBLICAS: Final[tuple[RutaPublica, ...]] = ()
+# Únicas operaciones del visitante (Apéndice E): registro, activación, inicio de sesión
+# y consulta de la tabla de pagos. Todo lo demás exige un JWT válido.
+RUTAS_PUBLICAS: Final[tuple[RutaPublica, ...]] = (
+    RutaPublica("POST", r"/api/usuarios/registro"),
+    RutaPublica("POST", r"/api/usuarios/activacion"),
+    RutaPublica("POST", r"/api/usuarios/activacion/reenvio"),
+    RutaPublica("POST", r"/api/usuarios/sesion"),
+    RutaPublica("GET", r"/api/juegos/tabla-pagos(/[a-z-]+)?"),
+)
 
 
 class Enrutador:

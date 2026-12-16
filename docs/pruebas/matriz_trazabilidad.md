@@ -21,11 +21,37 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | La SPA solo habla con el gateway | RNF-03 | `apunta al gateway y envía un X-Request-ID` | `frontend/src/services/__tests__/http.spec.ts` | ✅ |
 | Pantallas sin desborde (base) | CP-R07 | `la pantalla de estado muestra los ocho servicios operativos` (360 y 1366 px) | `tests/e2e/pruebas/humo.spec.ts` | ✅ |
 
+## Iteración 1: registro, acceso, compra de fichas y auditoría
+
+| Requisito | Reglas | Prueba (CP / PA) | Archivos | Estado |
+|---|---|---|---|---|
+| RF-01 Registrar jugador | RN-01, RNF-04 | CP-01: registro pendiente; sin consentimiento no se registra | `services/usuarios/tests/unit/test_casos_de_uso.py` (`test_pa01_cp01_*`, `test_cp01_*`), `frontend/src/views/__tests__/vistas-i1.spec.ts` | ✅ |
+| RF-02 Verificar identidad y edad | RN-01, RN-02, RN-03 | CP-02: 17 años, cédula inválida, duplicada, identidad sin respuesta | `test_dominio.py` (`test_rn02_*`, `test_rn01_*`), `test_casos_de_uso.py` (`test_pa02_*`, `test_cp02_*`), `tests/api/test_i1_flujos.py` | ✅ |
+| RF-03 Activar la cuenta | RN-04, RN-05 | CP-03: código correcto, vencido, 5 intentos, reenvío; bono único por cédula | `test_casos_de_uso.py` (`test_cp03_*`, `test_rn04_*`, `test_rn05_*`), `tests/api/test_i1_flujos.py::test_cp03_*` | ✅ |
+| RF-04 Autenticar | RNF-02 | CP-04: acceso; bloqueo de 15 min al tercer intento; TOTP | `test_casos_de_uso.py` (`test_cp04_*`, `test_rnf02_*`), `tests/api/test_i1_flujos.py` | ✅ |
+| RF-05 Comprar fichas | RN-07, RN-08, RN-09 | CP-05 y PA-03: 12.500 + 2.500 = 15.000, USD 250,00; cuarta compra bloqueada hasta las 00:00 | `test_dominio.py` (`test_rn07_*`, `test_rn08_*`, `test_rn09_*`), `test_casos_de_uso.py` (`test_pa03_*`), `tests/api/test_i1_flujos.py::test_pa03_*`, `tests/e2e/pruebas/i1-aceptacion.spec.ts` | ✅ |
+| RF-14 Auditoría | RN-20 | CP-14: cada operación crítica con usuario, fecha, IP y detalle; si la auditoría falla, la operación se revierte | `services/auditoria/tests/unit/test_bitacora.py`, `test_casos_de_uso.py::test_rf14_*`, `test_adaptadores.py::test_rf14_*` | ✅ |
+| RNF-02 Seguridad (autenticación) | — | CP-R02: fuerza bruta y 0 contraseñas en claro | `tests/api/test_i1_flujos.py::test_cpr02_*`, `test_adaptadores.py::test_cpr02_*` | ✅ |
+| RNF-04 Privacidad | — | CP-R04: cédula y fecha cifradas en la BD; enmascaradas en la API | `tests/api/test_i1_flujos.py::test_cpr04_*`, `test_adaptadores.py::test_cpr04_*` | ✅ |
+| RNF-05 Auditabilidad | RN-20, RN-21 | CP-R05: sin UPDATE/DELETE/TRUNCATE desde la app ni desde el dueño (trigger); intento de otro rol rechazado y auditado; cadena íntegra | `services/auditoria/tests/integration/test_bitacora_real.py`, `test_api_eventos.py`, `tests/api/test_i1_flujos.py::test_cpr05_*` | ✅ |
+| KPI-01 Saldo = historial | RN-16 (base) | Compras concurrentes respetan el límite y el saldo coincide con las transacciones | `tests/api/test_i1_flujos.py::test_kpi01_*`, `test_casos_de_uso.py::test_kpi01_*` | ✅ |
+| PA-01 a PA-03 por la interfaz | — | E2E Playwright a 360 y 1366 px | `tests/e2e/pruebas/i1-aceptacion.spec.ts` | ✅ |
+
+## Iteración 2: tragamonedas y saldo
+
+| Requisito | Reglas | Prueba | Archivos | Estado |
+|---|---|---|---|---|
+| RF-08 Jugar tragamonedas | RN-14, RN-15, RN-18, D-02 | CP-08, pagos de las 216 combinaciones y chi-cuadrado por rodillo | `services/tragamonedas/tests/unit/test_rodillos.py`, `services/tragamonedas/tests/contract/test_ijuego.py` | ✅ |
+| RF-11 Actualizar saldo e historial | RN-06, RN-16, D-03 | PA-04, tres 7 dejan un saldo de 14.950 y movimientos de −50 y +2.500 | `tests/e2e/pruebas/i2-aceptacion.spec.ts`, `tests/api/test_i2_apuestas.py` | ✅ |
+| RNF-03 Integridad de apuestas | RN-10, RN-11, RN-14, RN-16 | PA-05, CP-11 y CP-R03, 100 apuestas, saldo conciliado, campos y sesión ajena rechazados | `tests/api/test_i2_apuestas.py`, `tests/e2e/pruebas/i2-aceptacion.spec.ts` | ✅ |
+| Compensación de partida | RN-16 | Interrupción tras el débito anula la partida y devuelve ambos tipos de ficha | `tests/api/test_i2_apuestas.py`, `services/orquestador/tests/unit/test_partidas.py` | ✅ |
+| RNF-08 Extender el catálogo | RN-18 | CP-R08, juego de prueba registrado sin modificar el orquestador | `tests/api/test_i2_apuestas.py` | ✅ |
+| RNF-01 Rendimiento | KPI-08 | CP-R01, 50 jugadores y 20 partidas por cuenta con p95 ≤ 2 s | `tests/carga/locustfile.py`, `.github/workflows/cd-main.yml` | ⏳ p95 de 5,0 s en local |
+
 ## Iteraciones siguientes
 
 | Iteración | Requisitos | Reglas | Pruebas de aceptación | Estado |
 |---|---|---|---|---|
-| I1 | RF-01 a RF-05, RF-14, RNF-02, RNF-04, RNF-05 | RN-01 a RN-09, RN-20, RN-21 | PA-01, PA-02, PA-03; CP-01 a CP-05, CP-14, CP-R02, CP-R04, CP-R05 | ⏳ |
-| I2 | RF-08, RF-11, RNF-01, RNF-03, RNF-08 | RN-06, RN-10, RN-11, RN-14 a RN-16, RN-18 | PA-04, PA-05; CP-08, CP-11, CP-R01, CP-R03, CP-R08 | ⏳ |
+| I1 | RF-01 a RF-05, RF-14, RNF-02, RNF-04, RNF-05 | RN-01 a RN-09, RN-20, RN-21 | PA-01, PA-02, PA-03; CP-01 a CP-05, CP-14, CP-R02, CP-R04, CP-R05 | ✅ (ver arriba) |
 | I3 | RF-09, RF-10 | RN-15, RN-16 | CP-09, CP-10 | ⏳ |
 | I4 | RF-06, RF-07, RF-12, RF-13, RF-15, RF-17 | RN-09 a RN-13, RN-17 a RN-19, RN-21 | PA-06 a PA-09; CP-06, CP-07, CP-12, CP-13, CP-15, CP-17, CP-R07 | ⏳ |

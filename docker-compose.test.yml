@@ -76,6 +76,15 @@ services:
       URL_BD: postgresql+asyncpg://app_usuarios:${CLAVE_APP_USUARIOS}@bd_usuarios:5432/bd_usuarios
       URL_BD_MIGRACION: postgresql+asyncpg://migrador_usuarios:${CLAVE_MIGRADOR_USUARIOS}@bd_usuarios:5432/bd_usuarios
       JWT_CLAVE_PRIVADA_ARCHIVO: /run/secrets/jwt_privada
+      CLAVE_CIFRADO_DATOS: ${CLAVE_CIFRADO_DATOS:?ejecuta scripts/generar_secretos.py}
+      CLAVE_HMAC: ${CLAVE_HMAC:?ejecuta scripts/generar_secretos.py}
+      ADMIN_PRUEBA_CORREO: ${ADMIN_PRUEBA_CORREO:-}
+      ADMIN_PRUEBA_CLAVE: ${ADMIN_PRUEBA_CLAVE:-}
+      ADMIN_PRUEBA_TOTP: ${ADMIN_PRUEBA_TOTP:-}
+      AUDITOR_PRUEBA_CORREO: ${AUDITOR_PRUEBA_CORREO:-}
+      AUDITOR_PRUEBA_CLAVE: ${AUDITOR_PRUEBA_CLAVE:-}
+      AUDITOR_PRUEBA_TOTP: ${AUDITOR_PRUEBA_TOTP:-}
+      INTERVALO_REINTENTO_VERIFICACION_SEGUNDOS: "5"
       URL_MOCK_IDENTIDAD: http://mock-identidad:8009
       URL_MS_AUDITORIA: http://ms-auditoria:8006
       SMTP_HOST: mailpit
@@ -101,6 +110,11 @@ services:
     <<: *python
     build: ./services/tragamonedas
     ports: ["8003:8003"]
+
+  juego-prueba:
+    image: python:3.12-slim
+    command: ["python", "/pruebas/servidor_juego.py"]
+    volumes: ["./tests/contrato/servidor_juego.py:/pruebas/servidor_juego.py:ro"]
 
   ms-ruleta:
     <<: *python
@@ -157,6 +171,11 @@ services:
   frontend:
     build: ./frontend
     ports: ["8080:8080"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoreo]
+    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
 
   caddy:
     image: caddy:2.8-alpine

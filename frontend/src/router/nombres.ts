@@ -6,9 +6,12 @@ export const RUTAS = {
   estado: 'estado-sistema',
   accesoDenegado: 'acceso-denegado',
   noEncontrada: 'no-encontrada',
-  inicioSesion: 'inicio-sesion', // J01 (I1)
-  verificacionCuenta: 'verificacion-cuenta', // J02b (I1)
-  lobby: 'lobby', // J03 (I1)
+  inicioSesion: 'inicio-sesion', // J01
+  registro: 'registro', // J02
+  verificacionCuenta: 'verificacion-cuenta', // J02b
+  lobby: 'lobby', // J03
+  billetera: 'billetera', // J04
+  tragamonedas: 'tragamonedas', // J06
   adminEstadisticas: 'admin-estadisticas', // A01 (I4)
   adminAuditoria: 'admin-auditoria', // A04 (I4)
 } as const

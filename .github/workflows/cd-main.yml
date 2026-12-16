@@ -48,7 +48,33 @@ jobs:
     with:
       e2e_completas: true
 
-  # Prueba de carga Locust (50 usuarios, p95 ≤ 2 s, KPI-08): se activa en la I2.
+  carga:
+    name: Carga de apuestas
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar stack con monitoreo
+        run: |
+          python -m pip install -r tests/requirements.txt locust
+          python scripts/generar_secretos.py
+          docker compose -f docker-compose.test.yml --profile monitoreo up -d --build --wait
+      - name: Ejecutar CP-R01
+        run: |
+          python -m tests.carga.preparar
+          python -m locust -f tests/carga/locustfile.py --headless -u 50 -r 50 -t 60s --host http://localhost:8000 --csv reportes/carga
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carga-apuestas
+          path: reportes/carga*.csv
+      - name: Bajar el stack
+        if: always()
+        run: docker compose -f docker-compose.test.yml --profile monitoreo down
 
   imagenes:
     name: Imagen ${{ matrix.imagen.nombre }}
@@ -77,7 +103,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.imagen.ruta }}
 
       - name: Trivy (sin vulnerabilidades críticas)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.NOMBRE }}:sha-${{ github.sha }}
           severity: CRITICAL
