@@ -55,8 +55,10 @@ gh api -X PUT "repos/PROPIETARIO/REPO/environments/produccion" --input - <<'EOF'
 EOF
 ```
 
-`ID_DEL_REVISOR`: `gh api users/<usuario> --jq .id`. El job `desplegar-produccion` espera esa
-aprobación antes de ejecutarse.
+`ID_DEL_REVISOR` se obtiene con `gh api users/<usuario> --jq .id`. El job
+`desplegar-produccion` se solicita manualmente después de publicar la versión. Cuando el entorno
+tiene revisores configurados, GitHub pide también su aprobación. Consulta la
+[guía de entrega y reversión](despliegue-reversion.md).
 
 ## 4. Secretos y variables
 
