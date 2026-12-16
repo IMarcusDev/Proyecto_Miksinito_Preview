@@ -48,7 +48,8 @@ def aspirante(anios: int = 20) -> dict[str, object]:
 
 async def codigo_de_correo(correo: str, intentos: int = 30) -> str:
     """Lee el último código de activación enviado a ``correo`` en Mailpit."""
-    async with httpx.AsyncClient(base_url=URL_MAILPIT, timeout=5) as mailpit:
+    url = variables().get("URL_MAILPIT", URL_MAILPIT)
+    async with httpx.AsyncClient(base_url=url, timeout=5) as mailpit:
         for _ in range(intentos):
             respuesta = await mailpit.get("/api/v1/search", params={"query": f'to:"{correo}"'})
             mensajes = respuesta.json().get("messages", [])

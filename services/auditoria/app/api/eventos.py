@@ -29,14 +29,14 @@ router = APIRouter(prefix="/auditoria", tags=["auditoría"])
 
 
 # ------------------------------------------------------------------ composición
-def obtener_repositorio() -> RepositorioBitacoraSql:
+async def obtener_repositorio() -> RepositorioBitacoraSql:
     return RepositorioBitacoraSql(obtener_fabrica_sesiones())
 
 
 Repositorio = Annotated[RepositorioBitacoraSql, Depends(obtener_repositorio)]
 
 
-def obtener_registrar(repositorio: Repositorio) -> RegistrarEvento:
+async def obtener_registrar(repositorio: Repositorio) -> RegistrarEvento:
     return RegistrarEvento(repositorio)
 
 
@@ -171,6 +171,14 @@ async def _solo_servicio(
 async def registrar_evento(cuerpo: RegistroEvento, registrar: Registrar) -> EventoRespuesta:
     evento = await registrar.ejecutar(NuevoEvento(**cuerpo.model_dump()))
     return EventoRespuesta.de(evento)
+
+
+@router.post("/eventos/lote", status_code=204, dependencies=[Depends(_solo_servicio)])
+async def registrar_lote(
+    eventos: Annotated[list[RegistroEvento], Field(min_length=1, max_length=8)],
+    registrar: Registrar,
+) -> None:
+    await registrar.ejecutar_lote([NuevoEvento(**evento.model_dump()) for evento in eventos])
 
 
 @router.get("/eventos", response_model=PaginaRespuesta, summary="consultarBitacora (auditor)")

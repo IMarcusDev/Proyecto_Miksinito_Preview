@@ -67,6 +67,10 @@ jobs:
     needs: [catalogo, python, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      COMPOSE_PROJECT_NAME: casino-virtual-cierre-pruebas
+      PUERTO_HTTP_PRUEBAS: "0"
+      PUERTO_HTTPS_PRUEBAS: "0"
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +92,12 @@ jobs:
           python scripts/generar_secretos.py
 
       - name: Levantar docker-compose.test.yml y esperar los healthcheck
-        run: docker compose -f docker-compose.test.yml up -d --build --wait --wait-timeout 300
+        run: |
+          docker compose -f docker-compose.test.yml up -d --build --wait --wait-timeout 300
+          direccion="$(docker compose -f docker-compose.test.yml port caddy 443)"
+          puerto="${direccion##*:}"
+          [[ "$puerto" =~ ^[1-9][0-9]*$ ]]
+          echo "URL_BASE=https://localhost:$puerto" >> "$GITHUB_ENV"
 
       - name: Integración de infraestructura (aislamiento y privilegios de BD)
         env:
@@ -131,7 +140,6 @@ jobs:
         working-directory: tests/e2e
         env:
           CI: "true"
-          URL_BASE: https://localhost
           E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 3' }}
         run: |
           npm ci --no-audit --no-fund
@@ -140,7 +148,11 @@ jobs:
           if [ "${{ inputs.e2e_completas }}" = "true" ]; then npx playwright test
           else npx playwright test --grep "$E2E_ITERACION"; fi
 
-      # CP-11 y CP-R03 se ejecutan con tests/api en el paso de contrato y API.
+      - name: Respaldo, restauración y verificación de la bitácora
+        if: inputs.e2e_completas
+        run: |
+          python -m tests.api.humo_entrega
+          bash scripts/verificar_restauracion_pruebas.sh
 
       - name: Logs de los contenedores si algo falla
         if: failure()

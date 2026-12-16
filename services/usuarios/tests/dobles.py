@@ -24,7 +24,8 @@ from app.application.puertos import (
     Usuario,
 )
 from app.application.seguridad import Rol
-from app.domain.billetera import TipoTransaccion
+from app.domain.billetera import TipoFicha, TipoTransaccion
+from app.domain.cuenta import EstadoCuenta
 from app.domain.errores import ErrorServicioExterno
 
 INICIO = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)  # 12:00 en Ecuador
@@ -87,6 +88,12 @@ class RepoUsuarios(_Repos):
     async def por_id(self, id_usuario: UUID) -> Usuario | None:
         return self.d.usuarios.get(id_usuario)
 
+    async def estado_para_jugar(
+        self, id_usuario: UUID, ahora: datetime
+    ) -> tuple[EstadoCuenta | None, bool]:
+        usuario = self.d.usuarios.get(id_usuario)
+        return (usuario.estado_cuenta if usuario else None, id_usuario in self.d.pausados)
+
     async def agregar(self, usuario: Usuario) -> None:
         self.d.usuarios[usuario.id_usuario] = usuario
 
@@ -139,8 +146,18 @@ class RepoTransacciones(_Repos):
     async def agregar(self, transaccion: Transaccion) -> None:
         self.d.transacciones.append(transaccion)
 
+    async def de_partida(self, id_partida: UUID) -> list[Transaccion]:
+        return [t for t in self.d.transacciones if t.id_partida == id_partida]
+
     async def sumar_apuestas_regulares_desde(self, id_billetera: UUID, desde: datetime) -> int:
-        return 0
+        return sum(
+            t.monto_fichas
+            for t in self.d.transacciones
+            if t.id_billetera == id_billetera
+            and t.tipo_transaccion == TipoTransaccion.APUESTA
+            and t.tipo_ficha == TipoFicha.REGULAR
+            and t.fecha_transaccion >= desde
+        )
 
     async def contar_compras_desde(self, id_billetera: UUID, desde: datetime) -> int:
         return sum(

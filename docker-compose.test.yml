@@ -181,7 +181,9 @@ services:
     image: caddy:2.8-alpine
     environment:
       FRONTEND_UPSTREAM: frontend:8080
-    ports: ["80:80", "443:443"]
+    ports:
+      - "${PUERTO_HTTP_PRUEBAS:-80}:80"
+      - "${PUERTO_HTTPS_PRUEBAS:-443}:443"
     volumes: ["./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro"]
     depends_on: [gateway, frontend]
 

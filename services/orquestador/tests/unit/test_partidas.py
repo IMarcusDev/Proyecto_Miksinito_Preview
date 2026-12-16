@@ -174,7 +174,7 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     auditar = AsyncMock()
     resolver = AsyncMock(return_value=juegos_http.ResultadoJuego(resultado=["7"] * 3, premio=2500))
     monkeypatch.setattr(juegos_http, "movimiento", movimiento)
-    monkeypatch.setattr(juegos_http, "auditar", auditar)
+    monkeypatch.setattr(juegos_http, "auditar_apuesta_y_resultado", auditar)
     monkeypatch.setattr(juegos_http, "resolver", resolver)
     db.execute.return_value.one.return_value = (
         ConfiguracionJuego(apuesta_minima=10, apuesta_maxima=500, version_config=1),
@@ -183,9 +183,7 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     db.scalars.return_value = [ReglaPago(combinacion="7-7-7", multiplicador=50)]
 
     await partidas._avanzar(db, partida, usuario)
-    assert partida.fase_saga == "sorteo"
-    await partidas._avanzar(db, partida, usuario)
-    assert partida.fase_saga == "auditar_resultado"
+    assert partida.fase_saga == "auditar_en_lote"
     assert partida.resultado is not None
     await partidas._avanzar(db, partida, usuario)
     assert partida.fase_saga == "liquidacion"
@@ -197,7 +195,49 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     assert partida.estado_partida == "cerrada"
     movimiento.assert_awaited_with(usuario, partida.id_partida, "premio", 2500, "127.0.0.1")
     resolver.assert_awaited_once_with("http://juego-prueba:8010", 50, 10, 500, 1, {"7-7-7": 50})
-    assert [args.args[0] for args in auditar.await_args_list] == ["apuesta", "resultado_partida"]
+    auditar.assert_awaited_once_with(
+        usuario, partida.id_partida, "127.0.0.1", 50, {"resultado": ["7"] * 3, "premio": 2500}
+    )
+
+
+async def test_sorteo_reutiliza_la_configuracion_validada_al_registrar(
+    partida: Partida, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = _bd()
+    resolver = AsyncMock(return_value=juegos_http.ResultadoJuego(resultado=["A"] * 3, premio=500))
+    monkeypatch.setattr(juegos_http, "resolver", resolver)
+    config = ConfiguracionJuego(apuesta_minima=10, apuesta_maxima=500, version_config=2)
+    juego = Juego(tipo_juego="maquina", ruta_servicio="http://motor:8003")
+
+    await partidas._resolver(db, partida, (config, juego, {"A-A-A": 10}))
+
+    resolver.assert_awaited_once_with("http://motor:8003", 50, 10, 500, 2, {"A-A-A": 10})
+    db.execute.assert_not_awaited()
+    db.scalars.assert_not_awaited()
+
+
+async def test_cierra_una_partida_sin_premio_al_confirmar_su_auditoria(
+    partida: Partida, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    partida.fase_saga = "auditar_resultado"
+    partida.resultado = '["A", "K", "J"]'
+    auditar = AsyncMock()
+    monkeypatch.setattr(juegos_http, "auditar", auditar)
+    db = _bd()
+    usuario = uuid4()
+
+    await partidas._avanzar(db, partida, usuario)
+
+    auditar.assert_awaited_once_with(
+        "resultado_partida",
+        usuario,
+        partida.id_partida,
+        "127.0.0.1",
+        {"resultado": ["A", "K", "J"], "premio": 0},
+    )
+    assert partida.estado_partida == "cerrada"
+    assert partida.fase_saga == "terminada"
+    db.scalars.assert_not_awaited()
 
 
 async def test_fallo_de_juego_devuelve_apuesta(
@@ -224,6 +264,25 @@ async def test_fallo_de_juego_devuelve_apuesta(
 
     assert partida.estado_partida == "anulada"
     movimiento.assert_awaited_once_with(usuario, partida.id_partida, "devolucion", 50, "127.0.0.1")
+
+
+async def test_la_apuesta_se_compensa_antes_de_pagar_si_falla_el_lote_de_auditoria(
+    partida: Partida, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    partida.fase_saga = "auditar_en_lote"
+    partida.monto_premio = 2500
+    movimiento = AsyncMock()
+    monkeypatch.setattr(juegos_http, "movimiento", movimiento)
+    monkeypatch.setattr(
+        juegos_http,
+        "auditar_apuesta_y_resultado",
+        AsyncMock(side_effect=ErrorServicioExterno("falla")),
+    )
+
+    await partidas._avanzar(_bd(), partida, uuid4())
+
+    movimiento.assert_not_awaited()
+    assert partida.fase_saga == "compensacion"
 
 
 async def test_debito_rechazado_se_conserva(
@@ -271,9 +330,11 @@ async def test_ruleta_valida_antes_de_registrar_y_conserva_las_lineas(
         version_config=1,
     )
     juego = Juego(tipo_juego="mesa", ruta_servicio="http://ruleta:8004")
-    db.scalar.side_effect = [sesion, config, partida.id_partida]
-    db.get.side_effect = [None, juego]
-    db.scalars.return_value = [ReglaPago(combinacion="pleno", multiplicador=36)]
+    db.scalar.side_effect = [sesion, partida.id_partida]
+    db.get.return_value = None
+    db.execute.return_value.all.return_value = [
+        (config, juego, ReglaPago(combinacion="pleno", multiplicador=36))
+    ]
     validar = AsyncMock()
     monkeypatch.setattr(juegos_http, "validar_apuestas", validar)
     monkeypatch.setattr(partidas, "procesar", AsyncMock(return_value=partida))

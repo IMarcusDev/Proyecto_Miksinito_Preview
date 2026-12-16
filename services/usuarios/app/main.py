@@ -42,11 +42,11 @@ async def reintentar_verificaciones_periodicamente(intervalo: float) -> None:
         await asyncio.sleep(intervalo)
         try:
             dependencias = Dependencias(
-                obtener_unidad(),
-                obtener_auditoria(),
+                await obtener_unidad(),
+                await obtener_auditoria(),
                 obtener_cifrador(),
                 obtener_correo(),
-                obtener_reloj(),
+                await obtener_reloj(),
             )
             resueltas = await ReintentarVerificaciones(dependencias, obtener_identidad()).ejecutar()
             if resueltas:

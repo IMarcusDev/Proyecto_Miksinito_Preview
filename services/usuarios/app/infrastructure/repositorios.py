@@ -125,6 +125,20 @@ class RepositorioUsuariosSql(_Repo):
     async def por_id(self, id_usuario: UUID) -> Usuario | None:
         return await self._uno(m.UsuarioModelo.id_usuario == id_usuario)
 
+    async def estado_para_jugar(
+        self, id_usuario: UUID, ahora: datetime
+    ) -> tuple[EstadoCuenta | None, bool]:
+        pausa = m.PausaJuegoModelo
+        activa = exists().where(
+            pausa.id_usuario == id_usuario, pausa.fecha_inicio <= ahora, pausa.fecha_fin > ahora
+        )
+        fila = (
+            await self._s.execute(
+                self._con_rol().where(m.UsuarioModelo.id_usuario == id_usuario).add_columns(activa)
+            )
+        ).first()
+        return (EstadoCuenta(fila[0].estado_cuenta), fila[2]) if fila else (None, False)
+
     async def agregar(self, usuario: Usuario) -> None:
         self._s.add(m.UsuarioModelo(**_campos_usuario(usuario)))
         id_rol = await self._s.scalar(
@@ -214,7 +228,16 @@ class RepositorioBilleterasSql(_Repo):
         )
 
     async def guardar(self, billetera: Billetera) -> None:
-        await self._s.merge(m.BilleteraModelo(**vars(billetera)))
+        tabla = m.BilleteraModelo
+        await self._s.execute(
+            update(tabla)
+            .where(tabla.id_billetera == billetera.id_billetera)
+            .values(
+                saldo_regular=billetera.saldo_regular,
+                saldo_promocional=billetera.saldo_promocional,
+                fecha_actualizacion=billetera.fecha_actualizacion,
+            )
+        )
 
 
 class RepositorioPaquetesSql(_Repo):
@@ -320,12 +343,15 @@ class RepositorioLimitesSql(_Repo):
         self, id_usuario: UUID, tipo: str
     ) -> tuple[m.ParametroLimiteModelo, m.LimiteJuegoModelo | None]:
         p, lim = m.ParametroLimiteModelo, m.LimiteJuegoModelo
-        parametro = (await self._s.scalars(select(p).where(p.tipo_limite == tipo))).one()
-        limite = await self._s.scalar(
-            select(lim).where(
-                lim.id_parametro == parametro.id_parametro, lim.id_usuario == id_usuario
+        parametro, limite = (
+            await self._s.execute(
+                select(p, lim)
+                .outerjoin(
+                    lim, (lim.id_parametro == p.id_parametro) & (lim.id_usuario == id_usuario)
+                )
+                .where(p.tipo_limite == tipo)
             )
-        )
+        ).one()
         return parametro, limite
 
     @staticmethod

@@ -31,6 +31,8 @@ Navegador ─► Caddy (HTTPS) ─┬─ /      ─► SPA Vue 3
 
 Decisiones de arquitectura en [`docs/adr/`](docs/adr/). Requisitos y diagramas en
 [`docs/requisitos/`](docs/requisitos/) y [`docs/diagramas/`](docs/diagramas/).
+La [arquitectura final](docs/diagramas/arquitectura-final.md) documenta los servicios, el DER
+vigente y las dependencias de despliegue.
 
 ## Puesta en marcha
 
@@ -66,8 +68,9 @@ scripts/esperar_salud.sh                  # espera a que /api/salud informe todo
 ## Flujo de trabajo
 
 `feature/iN-<tarea>` → PR a `dev` → PR a `test` → PR a `main` (con confirmación del cliente
-académico) → tag `vX.Y.Z`, imágenes en GHCR y despliegue con aprobación manual. Detalles en
-[`CONTRIBUTING.md`](CONTRIBUTING.md) y [`docs/devops/configuracion_github.md`](docs/devops/configuracion_github.md).
+académico) → tag `vX.Y.Z` e imágenes en GHCR. El despliegue se autoriza mediante una ejecución
+manual desde `main`. Consulta la [guía de entrega y reversión](docs/devops/despliegue-reversion.md),
+la [matriz de trazabilidad](docs/pruebas/matriz_trazabilidad.md) y el [acta de cierre](docs/actas/cierre.md).
 
 ## Operación
 
@@ -75,6 +78,6 @@ académico) → tag `vX.Y.Z`, imágenes en GHCR y despliegue con aprobación man
 |---|---|
 | Respaldo de las tres bases | `scripts/respaldo.sh` |
 | Restauración | `scripts/restaurar.sh respaldos/<fecha>` |
-| Desplegar una versión publicada | `scripts/desplegar_produccion.sh v0.1.0` |
+| Desplegar una versión publicada | `scripts/desplegar_produccion.sh v1.0.0` una vez publicada |
 | Volver a la versión anterior | `scripts/revertir.sh` |
 | Nuevo microservicio desde la plantilla | agregarlo a `scripts/servicios.toml` y `python scripts/generar_servicio.py <nombre>` |
