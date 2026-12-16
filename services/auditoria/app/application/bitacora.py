@@ -52,7 +52,9 @@ class PaginaEventos:
 class RepositorioBitacora(Protocol):
     """Puerto de persistencia de la bitácora (solo inserción)."""
 
-    async def agregar(self, construir: Callable[[str], EventoAuditoria]) -> EventoAuditoria:
+    async def agregar(
+        self, tipo: str, construir: Callable[[str], EventoAuditoria]
+    ) -> EventoAuditoria:
         """Bloquea la cadena, entrega el hash del último evento a ``construir`` y guarda el
         evento resultante en la misma transacción (encadenamiento seguro ante concurrencia)."""
         ...
@@ -111,7 +113,7 @@ class RegistrarEvento:
             }
             return EventoAuditoria(**campos, hash_evento=calcular_hash(**campos))
 
-        return await self._repositorio.agregar(construir)
+        return await self._repositorio.agregar(nuevo.tipo_evento, construir)
 
 
 class ConsultarBitacora:

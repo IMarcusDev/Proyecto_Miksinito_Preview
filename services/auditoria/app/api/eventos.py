@@ -29,14 +29,14 @@ router = APIRouter(prefix="/auditoria", tags=["auditoría"])
 
 
 # ------------------------------------------------------------------ composición
-def obtener_repositorio() -> RepositorioBitacoraSql:
+async def obtener_repositorio() -> RepositorioBitacoraSql:
     return RepositorioBitacoraSql(obtener_fabrica_sesiones())
 
 
 Repositorio = Annotated[RepositorioBitacoraSql, Depends(obtener_repositorio)]
 
 
-def obtener_registrar(repositorio: Repositorio) -> RegistrarEvento:
+async def obtener_registrar(repositorio: Repositorio) -> RegistrarEvento:
     return RegistrarEvento(repositorio)
 
 

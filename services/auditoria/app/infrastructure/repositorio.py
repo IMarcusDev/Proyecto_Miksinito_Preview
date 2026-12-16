@@ -57,8 +57,18 @@ class RepositorioBitacoraSql:
                 {"id": id_evento, "formato": formato, "cantidad": cantidad},
             )
 
-    async def agregar(self, construir: Callable[[str], EventoAuditoria]) -> EventoAuditoria:
+    async def agregar(
+        self, tipo: str, construir: Callable[[str], EventoAuditoria]
+    ) -> EventoAuditoria:
         async with self._fabrica() as sesion, sesion.begin():
+            id_tipo = await sesion.scalar(
+                select(Tipo.id_tipo_evento).where(Tipo.nombre_evento == tipo)
+            )
+            if id_tipo is None:
+                raise ErrorValidacion(
+                    f"El tipo de evento '{tipo}' no está sembrado en la base.",
+                    codigo="TIPO_EVENTO_DESCONOCIDO",
+                )
             await sesion.execute(
                 text("SELECT pg_advisory_xact_lock(:clave)"), {"clave": CLAVE_CANDADO_CADENA}
             )
@@ -66,14 +76,6 @@ class RepositorioBitacoraSql:
                 select(Evento.hash_evento).order_by(Evento.secuencia.desc()).limit(1)
             )
             evento = construir(ultimo or HASH_GENESIS)
-            id_tipo = await sesion.scalar(
-                select(Tipo.id_tipo_evento).where(Tipo.nombre_evento == evento.tipo_evento)
-            )
-            if id_tipo is None:
-                raise ErrorValidacion(
-                    f"El tipo de evento '{evento.tipo_evento}' no está sembrado en la base.",
-                    codigo="TIPO_EVENTO_DESCONOCIDO",
-                )
             sesion.add(
                 Evento(
                     id_evento=evento.id_evento,

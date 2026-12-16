@@ -1,6 +1,7 @@
 """KPI-08: 50 jugadores simultáneos, 20 rondas válidas por jugador, p95 <= 2 s."""
 
 import json
+import logging
 from collections import deque
 from uuid import uuid4
 
@@ -10,6 +11,8 @@ from locust.exception import StopUser
 from tests.carga.preparar import ARCHIVO, PARTIDAS, USUARIOS
 
 RUTA = "/api/juegos/apuestas"
+UMBRAL_P95_MS = 2000
+registro = logging.getLogger(__name__)
 jugadores = deque(json.loads(ARCHIVO.read_text(encoding="utf-8")))
 
 
@@ -42,5 +45,20 @@ class Jugador(HttpUser):
 def comprobar_kpi(environment, **_kwargs) -> None:
     estadisticas = environment.stats.get(RUTA, "POST")
     p95 = estadisticas.get_response_time_percentile(0.95)
-    if estadisticas.num_requests != USUARIOS * PARTIDAS or estadisticas.num_failures or p95 > 2000:
+    esperadas = USUARIOS * PARTIDAS
+    incumple = (
+        estadisticas.num_requests != esperadas
+        or estadisticas.num_failures > 0
+        or p95 > UMBRAL_P95_MS
+    )
+    informar = registro.error if incumple else registro.info
+    informar(
+        "CP-R01: %d/%d apuestas, %d fallos, p95=%d ms (máximo %d ms).",
+        estadisticas.num_requests,
+        esperadas,
+        estadisticas.num_failures,
+        p95,
+        UMBRAL_P95_MS,
+    )
+    if incumple:
         environment.process_exit_code = 1

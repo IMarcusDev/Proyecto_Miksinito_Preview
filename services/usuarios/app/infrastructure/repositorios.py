@@ -320,12 +320,15 @@ class RepositorioLimitesSql(_Repo):
         self, id_usuario: UUID, tipo: str
     ) -> tuple[m.ParametroLimiteModelo, m.LimiteJuegoModelo | None]:
         p, lim = m.ParametroLimiteModelo, m.LimiteJuegoModelo
-        parametro = (await self._s.scalars(select(p).where(p.tipo_limite == tipo))).one()
-        limite = await self._s.scalar(
-            select(lim).where(
-                lim.id_parametro == parametro.id_parametro, lim.id_usuario == id_usuario
+        parametro, limite = (
+            await self._s.execute(
+                select(p, lim)
+                .outerjoin(
+                    lim, (lim.id_parametro == p.id_parametro) & (lim.id_usuario == id_usuario)
+                )
+                .where(p.tipo_limite == tipo)
             )
-        )
+        ).one()
         return parametro, limite
 
     @staticmethod
