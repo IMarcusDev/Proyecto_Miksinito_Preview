@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build-only
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS ejecucion
+FROM nginx/nginx-unprivileged:1.30-alpine3.24 AS ejecucion
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=construccion --chown=nginx:nginx /app/dist /usr/share/nginx/html
 EXPOSE 8080
