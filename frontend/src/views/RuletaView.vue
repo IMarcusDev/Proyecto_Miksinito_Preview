@@ -5,6 +5,7 @@ import AvisoBanner from '@/components/base/AvisoBanner.vue'
 import BotonBase from '@/components/base/BotonBase.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
 import { ErrorApi } from '@/services/http'
+import AvisoLimiteApuesta from '@/components/billetera/AvisoLimiteApuesta.vue'
 import * as api from '@/services/juegos'
 import { useBilleteraStore } from '@/stores/billetera'
 import { erroresDe } from '@/utils/errores'
@@ -36,6 +37,7 @@ const enviando = ref(false)
 const pendiente = ref<api.SolicitudApuesta>()
 const resultado = ref<api.ResultadoApuesta>()
 const error = ref<string | null>(null)
+const limiteRechazado = ref(false)
 
 onMounted(async () => {
   try {
@@ -99,6 +101,7 @@ async function girar(): Promise<void> {
       pendiente.value = undefined
       if (fallo.codigo === 'SESION_CERRADA') sesion.value = undefined
     }
+    limiteRechazado.value = fallo instanceof ErrorApi && fallo.codigo === 'LIMITE_APUESTAS'
     error.value = erroresDe(fallo, {}).general
   } finally {
     enviando.value = false
@@ -110,6 +113,7 @@ async function girar(): Promise<void> {
   <LayoutJugador>
     <h1>Ruleta europea</h1>
     <AvisoBanner v-if="error" tono="peligro">{{ error }}</AvisoBanner>
+    <AvisoLimiteApuesta :saldo="resultado?.saldo" :rechazado="Boolean(error && limiteRechazado)" />
     <div v-if="juego" class="mesa">
       <section>
         <label for="valor-ficha">Fichas por selección</label>

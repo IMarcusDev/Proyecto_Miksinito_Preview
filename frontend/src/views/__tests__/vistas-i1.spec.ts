@@ -15,7 +15,7 @@ import type { Saldo } from '@/types/usuarios'
 import BilleteraView from '../BilleteraView.vue'
 import InicioSesionView from '../InicioSesionView.vue'
 import LobbyView from '../LobbyView.vue'
-import PanelRolView from '../PanelRolView.vue'
+import LayoutGestion from '@/components/layout/LayoutGestion.vue'
 import RegistroView from '../RegistroView.vue'
 import VerificacionView from '../VerificacionView.vue'
 
@@ -144,7 +144,7 @@ describe('J01 Inicio de sesión', () => {
     await flushPromises()
 
     expect(usuariosApi.iniciarSesion).toHaveBeenLastCalledWith('', '', '123456')
-    expect(router.currentRoute.value.name).toBe(RUTAS.adminEstadisticas)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(RUTAS.adminEstadisticas))
   })
 
   it('una cuenta pendiente de activación va a verificar', async () => {
@@ -399,16 +399,16 @@ describe('J03 Lobby y J04 Billetera', () => {
   })
 })
 
-describe('Panel provisional', () => {
-  it('el auditor ve su rol y puede salir', async () => {
+describe('Panel de gestión', () => {
+  it('el auditor tiene acceso a su bitácora y puede salir', async () => {
     useSesionStore().establecerSesion(
       { ...JUGADOR, nombreUsuario: 'auditor', rol: 'auditor_cumplimiento' },
       't',
     )
-    const vista = await montar(PanelRolView, '/admin/auditoria')
+    const vista = await montar(LayoutGestion, '/admin/auditoria')
 
-    expect(vista.text()).toContain('Auditor de cumplimiento')
-    expect(vista.text()).toContain('bitácora')
+    expect(vista.text()).toContain('Auditoría')
+    expect(vista.text()).not.toContain('Jugadores')
     await vista.find('button').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.name).toBe(RUTAS.inicioSesion)

@@ -13,6 +13,7 @@ class UsuarioAutenticado:
 
     id_usuario: str
     rol: Rol
+    emitido: float | None = None
 
 
 class ValidadorToken(Protocol):

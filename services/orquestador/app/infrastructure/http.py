@@ -30,6 +30,7 @@ def obtener_cliente_http() -> httpx.AsyncClient:
     configuracion = obtener_configuracion()
     return httpx.AsyncClient(
         timeout=httpx.Timeout(configuracion.timeout_http_segundos),
+        limits=httpx.Limits(max_keepalive_connections=64, keepalive_expiry=4),
         event_hooks={"request": [_propagar_contexto]},
     )
 

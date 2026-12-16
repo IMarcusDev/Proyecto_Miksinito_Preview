@@ -1,5 +1,6 @@
 """Adaptadores HTTP de IUsuarios, IAuditoria e IJuego."""
 
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -16,6 +17,48 @@ class SaldoJuego(BaseModel):
     saldo_promocional: int = Field(ge=0)
     apostado_hoy: int = Field(ge=0)
     limite_apuestas: int = Field(gt=0)
+
+
+class LimitesSesion(BaseModel):
+    minutos: int = Field(ge=30, le=240)
+    en_pausa: bool
+
+
+class ComprobanteCanje(BaseModel):
+    id_transaccion: UUID
+    cantidad_fichas: int
+    valor_simulado: str
+    saldo_regular: int
+    fecha_transaccion: datetime
+
+
+async def canjear(usuario: UUID, id_canje: UUID, cantidad: int, ip: str) -> ComprobanteCanje:
+    url = obtener_configuracion().url_ms_usuarios.rstrip("/")
+    respuesta = await _post(
+        f"{url}/interno/billetera/canjes",
+        {
+            "id_usuario": str(usuario),
+            "id_canje": str(id_canje),
+            "cantidad_fichas": cantidad,
+            "ip_origen": ip,
+        },
+    )
+    if respuesta.status_code in (404, 409, 422):
+        try:
+            rechazo = RechazoDebito.model_validate_json(respuesta.content)
+        except ValidationError as error:
+            raise ErrorServicioExterno("Respuesta inválida de la billetera.") from error
+        raise ErrorReglaNegocio(rechazo.mensaje, codigo=rechazo.codigo, regla=rechazo.regla)
+    return _leer(respuesta, ComprobanteCanje)
+
+
+async def limites_sesion(usuario: UUID) -> LimitesSesion:
+    url = obtener_configuracion().url_ms_usuarios.rstrip("/")
+    try:
+        respuesta = await obtener_cliente_http().get(f"{url}/interno/juego-responsable/{usuario}")
+    except httpx.HTTPError as error:
+        raise ErrorServicioExterno("No se pudieron consultar los límites de juego.") from error
+    return _leer(respuesta, LimitesSesion)
 
 
 class ResultadoJuego(BaseModel):
@@ -56,7 +99,7 @@ class PremioNoAplicado(ErrorServicioExterno):
     """La billetera confirmó que revirtió el crédito del premio."""
 
 
-async def _post(url: str, cuerpo: dict[str, Any]) -> httpx.Response:
+async def _post(url: str, cuerpo: dict[str, Any] | list[dict[str, Any]]) -> httpx.Response:
     try:
         return await obtener_cliente_http().post(url, json=cuerpo)
     except httpx.HTTPError as error:
@@ -200,16 +243,54 @@ def _leer_error(respuesta: httpx.Response) -> RechazoDebito:
 async def auditar(
     evento: str, usuario: UUID, partida: UUID, ip: str, datos: dict[str, Any]
 ) -> None:
+    await registrar_evento(evento, usuario, ip, {"id_partida": str(partida), **datos})
+
+
+async def auditar_apuesta_y_resultado(
+    usuario: UUID, partida: UUID, ip: str, monto: int, resultado: dict[str, Any]
+) -> None:
+    config = obtener_configuracion()
+    respuesta = await _post(
+        f"{config.url_ms_auditoria.rstrip('/')}/auditoria/eventos/lote",
+        [
+            _datos_evento("apuesta", usuario, ip, {"id_partida": str(partida), "monto": monto}),
+            _datos_evento(
+                "resultado_partida", usuario, ip, {"id_partida": str(partida), **resultado}
+            ),
+        ],
+    )
+    if not respuesta.is_success:
+        raise ErrorServicioExterno("La auditoría no está disponible.", regla="RN-20")
+
+
+async def registrar_evento(
+    evento: str,
+    usuario: UUID,
+    ip: str,
+    datos: dict[str, Any],
+    anteriores: dict[str, Any] | None = None,
+) -> None:
     config = obtener_configuracion()
     respuesta = await _post(
         f"{config.url_ms_auditoria.rstrip('/')}/auditoria/eventos",
-        {
-            "tipo_evento": evento,
-            "descripcion_evento": evento.replace("_", " ").capitalize(),
-            "id_usuario": str(usuario),
-            "ip_origen": ip,
-            "datos_nuevos": {"id_partida": str(partida), **datos},
-        },
+        _datos_evento(evento, usuario, ip, datos, anteriores),
     )
     if not respuesta.is_success:
-        raise ErrorServicioExterno("La auditoría de la partida no está disponible.", regla="RN-20")
+        raise ErrorServicioExterno("La auditoría no está disponible.", regla="RN-20")
+
+
+def _datos_evento(
+    evento: str,
+    usuario: UUID,
+    ip: str,
+    datos: dict[str, Any],
+    anteriores: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "tipo_evento": evento,
+        "descripcion_evento": evento.replace("_", " ").capitalize(),
+        "id_usuario": str(usuario),
+        "ip_origen": ip,
+        "datos_nuevos": datos,
+        "datos_anteriores": anteriores,
+    }

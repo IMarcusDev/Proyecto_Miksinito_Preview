@@ -50,9 +50,13 @@ jobs:
 
   carga:
     name: Carga de apuestas
-    if: github.event_name == 'pull_request'
+    needs: [regresion, imagenes]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      PUERTO_HTTP_PRUEBAS: "0"
+      PUERTO_HTTPS_PRUEBAS: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -66,12 +70,19 @@ jobs:
       - name: Ejecutar CP-R01
         run: |
           python -m tests.carga.preparar
-          python -m locust -f tests/carga/locustfile.py --headless -u 50 -r 50 -t 60s --host http://localhost:8000 --csv reportes/carga
+          python -m locust -f tests/carga/locustfile.py --headless -u 50 -r 50 -t 60s --host http://localhost:8000 --csv reportes/carga --only-summary
+      - name: Guardar logs de los servicios si falla CP-R01
+        if: failure()
+        run: |
+          mkdir -p reportes
+          docker compose -f docker-compose.test.yml --profile monitoreo logs --no-color > reportes/carga-docker.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: carga-apuestas
-          path: reportes/carga*.csv
+          path: |
+            reportes/carga*.csv
+            reportes/carga-docker.log
       - name: Bajar el stack
         if: always()
         run: docker compose -f docker-compose.test.yml --profile monitoreo down

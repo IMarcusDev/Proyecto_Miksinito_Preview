@@ -80,6 +80,9 @@ async function salir(): Promise<void> {
           </button>
           <div v-if="menuAbierto" id="menu-cuenta" class="jugador__menu">
             <p class="jugador__menu-rol">Jugador</p>
+            <RouterLink :to="{ name: RUTAS.juegoResponsable }" class="jugador__menu-item">
+              Juego responsable
+            </RouterLink>
             <button type="button" class="jugador__menu-item" @click="salir">
               <LogOut :size="16" aria-hidden="true" /> Cerrar sesión
             </button>
