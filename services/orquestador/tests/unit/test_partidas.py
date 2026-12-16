@@ -250,6 +250,24 @@ async def test_fallo_de_juego_devuelve_apuesta(
     movimiento.assert_awaited_once_with(usuario, partida.id_partida, "devolucion", 50, "127.0.0.1")
 
 
+async def test_la_apuesta_se_compensa_antes_del_sorteo_si_falla_la_auditoria(
+    partida: Partida, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    partida.fase_saga = "sorteo"
+    resolver = AsyncMock()
+    monkeypatch.setattr(partidas, "_resolver", resolver)
+    monkeypatch.setattr(
+        juegos_http, "auditar", AsyncMock(side_effect=ErrorServicioExterno("falla"))
+    )
+
+    await partidas._avanzar(_bd(), partida, uuid4())
+
+    resolver.assert_not_awaited()
+    assert partida.fase_saga == "compensacion"
+    assert partida.resultado is None
+    assert partida.monto_premio == 0
+
+
 async def test_debito_rechazado_se_conserva(
     partida: Partida, monkeypatch: pytest.MonkeyPatch
 ) -> None:

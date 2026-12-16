@@ -27,7 +27,9 @@ class RepositorioEnMemoria:
     def __init__(self) -> None:
         self.eventos: list[EventoAuditoria] = []
 
-    async def agregar(self, construir: Callable[[str], EventoAuditoria]) -> EventoAuditoria:
+    async def agregar(
+        self, tipo: str, construir: Callable[[str], EventoAuditoria]
+    ) -> EventoAuditoria:
         anterior = self.eventos[-1].hash_evento if self.eventos else HASH_GENESIS
         evento = construir(anterior)
         self.eventos.append(evento)

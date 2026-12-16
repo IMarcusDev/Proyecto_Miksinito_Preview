@@ -29,11 +29,11 @@ router = APIRouter(prefix="/api")
 METODOS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
 
-def obtener_enrutador() -> Enrutador:
+async def obtener_enrutador() -> Enrutador:
     return Enrutador(obtener_configuracion().urls_servicios())
 
 
-def obtener_reenviador() -> ReenviadorHttp:
+async def obtener_reenviador() -> ReenviadorHttp:
     return ReenviadorHttp(obtener_cliente_proxy())
 
 
