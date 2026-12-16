@@ -183,8 +183,6 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     db.scalars.return_value = [ReglaPago(combinacion="7-7-7", multiplicador=50)]
 
     await partidas._avanzar(db, partida, usuario)
-    assert partida.fase_saga == "sorteo"
-    await partidas._avanzar(db, partida, usuario)
     assert partida.fase_saga == "auditar_en_lote"
     assert partida.resultado is not None
     await partidas._avanzar(db, partida, usuario)

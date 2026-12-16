@@ -378,20 +378,21 @@ async def _avanzar(
 ) -> None:
     pid, monto, ip = partida.id_partida, partida.monto_apostado, partida.ip_origen
     match partida.fase_saga:
-        case "debito":
-            try:
-                saldo = await juegos_http.movimiento(usuario, pid, "apuesta", monto, ip)
-            except ErrorReglaNegocio as error:
-                partida.rechazo = {
-                    "mensaje": error.mensaje,
-                    "codigo": error.codigo,
-                    "regla": error.regla,
-                }
-                _terminar(partida, "anulada")
-            else:
+        case "debito" | "sorteo":
+            if partida.fase_saga == "debito":
+                try:
+                    saldo = await juegos_http.movimiento(usuario, pid, "apuesta", monto, ip)
+                except ErrorReglaNegocio as error:
+                    partida.rechazo = {
+                        "mensaje": error.mensaje,
+                        "codigo": error.codigo,
+                        "regla": error.regla,
+                    }
+                    _terminar(partida, "anulada")
+                    return
                 partida.saldo_final = saldo.model_dump()
-                partida.fase_saga = "sorteo"
-        case "sorteo":
+            # La partida ya está guardada y la billetera confirma el débito por id_partida.
+            # Si se revierte esta transacción, el siguiente intento reutiliza ese débito.
             try:
                 resultado = await _resolver(db, partida, configuracion)
                 if isinstance(resultado, juegos_http.ResultadoBlackjack):
