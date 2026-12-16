@@ -102,20 +102,25 @@ async def cerrar_sesion(db: AsyncSession, usuario: UUID, id_sesion: UUID) -> Non
             _cerrar_sesion(sesion, ahora, estado, duracion)
 
 
-async def _juego_vigente(db: AsyncSession, id_juego: UUID, ahora: datetime) -> ConfiguracionJuego:
-    config = await db.scalar(
-        select(ConfiguracionJuego)
-        .join(Juego)
-        .where(
-            Juego.id_juego == id_juego,
-            Juego.habilitado,
-            ConfiguracionJuego.vigente,
-            ConfiguracionJuego.fecha_vigencia <= ahora,
+async def _juego_vigente(
+    db: AsyncSession, id_juego: UUID, ahora: datetime
+) -> tuple[ConfiguracionJuego, Juego]:
+    fila = (
+        await db.execute(
+            select(ConfiguracionJuego, Juego)
+            .join(Juego)
+            .where(
+                Juego.id_juego == id_juego,
+                Juego.habilitado,
+                ConfiguracionJuego.vigente,
+                ConfiguracionJuego.fecha_vigencia <= ahora,
+            )
         )
-    )
-    if config is None:
+    ).one_or_none()
+    if fila is None:
         raise ErrorNoEncontrado("El juego no está habilitado.", codigo="JUEGO_NO_DISPONIBLE")
-    return config
+    config, juego = fila
+    return config, juego
 
 
 async def _serializar_apuesta_y_canje(db: AsyncSession, usuario: UUID) -> None:
@@ -166,16 +171,13 @@ async def registrar_apuesta(
                 raise ErrorReglaNegocio(
                     "La sesión de juego está cerrada.", codigo="SESION_CERRADA", regla="RN-11"
                 )
-            config = await _juego_vigente(db, id_juego, ahora)
+            config, juego = await _juego_vigente(db, id_juego, ahora)
             if not config.apuesta_minima <= monto <= config.apuesta_maxima:
                 raise ErrorReglaNegocio(
                     f"Apuesta entre {config.apuesta_minima} y {config.apuesta_maxima} fichas.",
                     codigo="APUESTA_FUERA_DE_RANGO",
                     regla="RN-14",
                 )
-            juego = await db.get(Juego, config.id_juego)
-            if juego is None:
-                raise ErrorNoEncontrado("El juego no está habilitado.")
             if (juego.tipo_juego == "mesa") != bool(apuestas):
                 raise ErrorReglaNegocio(
                     "La selección de apuestas no corresponde al juego.", regla="RN-14"
@@ -404,7 +406,11 @@ async def _avanzar(db: AsyncSession, partida: Partida, usuario: UUID) -> None:
             except ErrorServicioExterno:
                 partida.fase_saga = "compensacion"
             else:
-                partida.fase_saga = "liquidacion"
+                if partida.monto_premio:
+                    partida.fase_saga = "liquidacion"
+                else:
+                    # Los pagos de una partida sin premio ya están a cero.
+                    _terminar(partida, "cerrada")
         case "liquidacion":
             if partida.monto_premio:
                 try:
