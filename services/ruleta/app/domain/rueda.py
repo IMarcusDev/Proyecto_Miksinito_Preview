@@ -1,10 +1,12 @@
 """Estrategias de liquidación de la ruleta europea."""
 
+from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 from secrets import SystemRandom
 
 ROJOS = frozenset({1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36})
 EXTERNOS = frozenset(range(1, 37))
-COBERTURAS = {
+COBERTURAS: Mapping[str, Mapping[str, AbstractSet[int]]] = {
     "pleno": {str(n): {n} for n in range(37)},
     "docena": {str(n): set(range(12 * n - 11, 12 * n + 1)) for n in range(1, 4)},
     "columna": {str(n): set(range(n, 37, 3)) for n in range(1, 4)},
