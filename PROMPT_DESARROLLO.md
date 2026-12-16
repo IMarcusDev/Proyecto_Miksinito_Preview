@@ -484,6 +484,8 @@ No están definidas en la planificación. Presenta tu propuesta y espera la conf
 | D-04 | I3 | Blackjack: número de barajas y caso de blackjack natural de la banca. | Una baraja de 52 cartas barajada por mano; natural contra natural = empate; la banca revela su segunda carta al final. |
 | D-05 | I4 | ¿El límite diario de apuestas cuenta también las fichas promocionales? | Sí: cuenta el total apostado, sin importar el tipo de ficha. |
 
+**D-05, decisión confirmada:** el límite diario cuenta solo las fichas regulares. Véase [ADR-010](docs/adr/ADR-010-limite-diario-de-fichas-regulares.md).
+
 ---
 
 ## Apéndice A. Reglas de negocio (fuente de verdad)

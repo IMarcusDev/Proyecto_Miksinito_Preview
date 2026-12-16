@@ -57,9 +57,13 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | RF-11 Actualizar saldo e historial | RN-06, RN-16, RN-18 | Reintentos de una misma partida y revisión de mano, liquidación de varias apuestas y rechazo de revisiones obsoletas | `services/orquestador/tests/unit/test_partidas.py`, `tests/api/test_i3_*.py` | ✅ |
 | J07 Ruleta y J08 Blackjack | RF-09, RF-10 | Partidas completas y actualización del saldo por HTTPS a 360 y 1366 px | `tests/e2e/pruebas/i3-*.spec.ts` | ✅ |
 
-## Iteraciones siguientes
+## Iteración 4 · Juego responsable, administración y auditoría
 
-| Iteración | Requisitos | Reglas | Pruebas de aceptación | Estado |
-|---|---|---|---|---|
-| I1 | RF-01 a RF-05, RF-14, RNF-02, RNF-04, RNF-05 | RN-01 a RN-09, RN-20, RN-21 | PA-01, PA-02, PA-03; CP-01 a CP-05, CP-14, CP-R02, CP-R04, CP-R05 | ✅ (ver arriba) |
-| I4 | RF-06, RF-07, RF-12, RF-13, RF-15, RF-17 | RN-09 a RN-13, RN-17 a RN-19, RN-21 | PA-06 a PA-09; CP-06, CP-07, CP-12, CP-13, CP-15, CP-17, CP-R07 | ⏳ |
+| Requisito | Regla | Prueba | Evidencia |
+|---|---|---|---|
+| RF-06 · Canje | RN-07 | CP-06, PA-06, canje idempotente y partida en curso | `tests/api/test_i4_juego_responsable.py`, `tests/api/test_i3_blackjack.py`, `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
+| RF-07 · Límites y pausa | RN-10 a RN-13, D-05 | CP-07, PA-07, reducción, aumento diferido, pausa y concurrencia | `tests/api/test_i4_juego_responsable.py`, `tests/api/test_i2_apuestas.py`, `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
+| RF-12 y RF-13 · Administración | RN-18, RN-19 | CP-12, CP-13, PA-08, cédula enmascarada, suspensión y nueva versión | `tests/api/test_i4_gestion.py`, `services/orquestador/tests/unit/test_partidas.py` |
+| RF-15 · Estadísticas | — | CP-15, agregados y permisos por período | `tests/api/test_i4_gestion.py`, `frontend/src/views/__tests__/vistas-i4.spec.ts` |
+| RF-17 · Auditoría | RN-20, RN-21 | CP-17, PA-09, filtros, observaciones, exportaciones e intentos denegados | `tests/api/test_i4_gestion.py`, `services/auditoria/tests/unit/test_api_eventos.py` |
+| RNF-07 · Compatibilidad | — | CP-R07, pantallas de la iteración a 360, 1366 y 1920 px | `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
