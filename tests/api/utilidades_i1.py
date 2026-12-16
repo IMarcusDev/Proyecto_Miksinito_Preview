@@ -60,12 +60,18 @@ async def codigo_de_correo(correo: str, intentos: int = 30) -> str:
     raise AssertionError(f"No llegó el código a {correo}")
 
 
-async def jugador_activo(gateway: httpx.AsyncClient) -> tuple[dict[str, object], dict[str, str]]:
+async def jugador_activo(
+    gateway: httpx.AsyncClient,
+    *,
+    permitir_verificacion_diferida: bool = False,
+) -> tuple[dict[str, object], dict[str, str]]:
     """Registra, activa e inicia sesión; devuelve los datos y la cabecera Authorization."""
     datos = aspirante()
     registro = await gateway.post("/api/usuarios/registro", json=datos)
-    assert registro.status_code == 201, registro.text
-    codigo = await codigo_de_correo(str(datos["correo"]))
+    estados = (201, 202) if permitir_verificacion_diferida else (201,)
+    assert registro.status_code in estados, registro.text
+    intentos = 90 if registro.status_code == 202 else 30
+    codigo = await codigo_de_correo(str(datos["correo"]), intentos=intentos)
     activacion = await gateway.post(
         "/api/usuarios/activacion", json={"correo": datos["correo"], "codigo": codigo}
     )

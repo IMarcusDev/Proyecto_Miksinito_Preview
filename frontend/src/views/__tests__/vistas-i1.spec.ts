@@ -32,6 +32,7 @@ vi.mock('@/services/billetera', () => ({
   consultarSaldo: vi.fn(),
   listarPaquetes: vi.fn(),
   comprarPaquete: vi.fn(),
+  consultarMovimientos: vi.fn(),
 }))
 
 const SALDO: Saldo = {
@@ -75,6 +76,12 @@ beforeEach(() => {
   }
   vi.mocked(billeteraApi.consultarSaldo).mockResolvedValue(SALDO)
   vi.mocked(billeteraApi.listarPaquetes).mockResolvedValue(PAQUETES)
+  vi.mocked(billeteraApi.consultarMovimientos).mockResolvedValue({
+    total: 0,
+    pagina: 1,
+    tamano: 20,
+    movimientos: [],
+  })
 })
 
 describe('J01 Inicio de sesión', () => {
@@ -315,6 +322,40 @@ describe('J03 Lobby y J04 Billetera', () => {
     expect(vista.text()).toContain('USD 250,00')
     expect(vista.text()).toContain('15.000')
     expect(vista.text()).toContain('ABCDEF12')
+    expect(billeteraApi.consultarMovimientos).toHaveBeenCalledTimes(2)
+  })
+
+  it('muestra apuestas y premios con su signo y permite pasar de página', async () => {
+    const movimiento = {
+      id_transaccion: 'tx-1',
+      tipo_transaccion: 'apuesta' as const,
+      tipo_ficha: 'regular' as const,
+      monto_fichas: 50,
+      saldo_resultante: 12450,
+      valor_simulado: null,
+      fecha_transaccion: SALDO.fecha_actualizacion,
+    }
+    vi.mocked(billeteraApi.consultarMovimientos)
+      .mockResolvedValueOnce({ total: 21, pagina: 1, tamano: 20, movimientos: [movimiento] })
+      .mockResolvedValueOnce({
+        total: 21,
+        pagina: 2,
+        tamano: 20,
+        movimientos: [{ ...movimiento, tipo_transaccion: 'premio', monto_fichas: 2500 }],
+      })
+
+    const vista = await montar(BilleteraView, '/billetera')
+    const historial = vista.get('[aria-labelledby="titulo-movimientos"]')
+    expect(historial.text()).toContain('−50')
+
+    await historial
+      .findAll('button')
+      .find((b) => b.text() === 'Siguiente')
+      ?.trigger('click')
+    await flushPromises()
+
+    expect(billeteraApi.consultarMovimientos).toHaveBeenLastCalledWith(2)
+    expect(historial.text()).toContain('+2.500')
   })
 
   it('PA-03: con el límite alcanzado se bloquea la compra hasta las 00:00', async () => {
