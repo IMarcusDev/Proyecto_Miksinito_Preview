@@ -54,9 +54,7 @@ class RegistrarMovimientoJuego:
             transacciones = await uow.transacciones.de_partida(m.id_partida)
             if any(t.id_billetera != billetera.id_billetera for t in transacciones):
                 raise ErrorConflicto("La partida pertenece a otra billetera.")
-            id_limite, limite = await uow.limites.limite_con_alertas(
-                m.id_usuario, "apuesta_diaria", ahora
-            )
+            limite = (await uow.limites.consultar(m.id_usuario, "apuesta_diaria", ahora)).vigente
             apostado = await uow.transacciones.sumar_apuestas_regulares_desde(
                 billetera.id_billetera, inicio_del_dia_ecuador(ahora)
             )
@@ -69,10 +67,10 @@ class RegistrarMovimientoJuego:
                 )
 
             if m.tipo is TipoTransaccion.APUESTA:
-                usuario = await uow.usuarios.por_id(m.id_usuario)
-                if usuario is None or usuario.estado_cuenta is not EstadoCuenta.ACTIVA:
+                estado, en_pausa = await uow.usuarios.estado_para_jugar(m.id_usuario, ahora)
+                if estado is not EstadoCuenta.ACTIVA:
                     raise ErrorReglaNegocio("Solo una cuenta activa puede jugar.", regla="RN-04")
-                if await uow.limites.en_pausa(m.id_usuario, ahora):
+                if en_pausa:
                     raise ErrorReglaNegocio(
                         "Tu cuenta está en pausa.", codigo="CUENTA_EN_PAUSA", regla="RN-13"
                     )
@@ -97,6 +95,9 @@ class RegistrarMovimientoJuego:
                     (100, "bloqueo", "bloqueo_limite"),
                 ):
                     if apostado * 100 < limite * porcentaje <= nuevo_consumo * 100:
+                        id_limite, _ = await uow.limites.limite_con_alertas(
+                            m.id_usuario, "apuesta_diaria", ahora
+                        )
                         await uow.limites.registrar_alerta(id_limite, porcentaje, accion, ahora)
                         await self._auditoria.publicar(
                             EventoAuditoria(
