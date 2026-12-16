@@ -7,7 +7,9 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from app.api import juegos
 from app.application import partidas
+from app.application.seguridad import UsuarioAutenticado
 from app.domain.errores import ErrorReglaNegocio, ErrorServicioExterno
 from app.infrastructure import juegos_http
 from app.infrastructure.modelos import (
@@ -70,9 +72,8 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     assert partida.resultado is not None
     await partidas._avanzar(db, partida, usuario)
     assert partida.fase_saga == "liquidacion"
-    db.scalars.return_value = MagicMock()
     apuesta = Apuesta()
-    db.scalars.return_value.one.return_value = apuesta
+    db.scalars.return_value = [apuesta]
     await partidas._avanzar(db, partida, usuario)
 
     assert apuesta.monto_pago == 2500
@@ -134,6 +135,149 @@ async def test_reutiliza_sesion_vigente_y_cierra_al_vencer() -> None:
     await partidas.cerrar_sesion(db, usuario, sesion.id_sesion)
     assert sesion.estado_sesion == "cerrada_limite"
     assert sesion.minutos_jugados == 120
+
+
+async def test_ruleta_valida_antes_de_registrar_y_conserva_las_lineas(
+    partida: Partida,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _bd()
+    usuario, juego_id = uuid4(), uuid4()
+    sesion = SesionJuego(
+        id_sesion=partida.id_sesion, estado_sesion="abierta", fecha_inicio=datetime.now(UTC)
+    )
+    config = ConfiguracionJuego(
+        id_configuracion=partida.id_configuracion,
+        id_juego=juego_id,
+        apuesta_minima=20,
+        apuesta_maxima=1000,
+        version_config=1,
+    )
+    juego = Juego(tipo_juego="mesa", ruta_servicio="http://ruleta:8004")
+    db.scalar.side_effect = [sesion, config, partida.id_partida]
+    db.get.side_effect = [None, juego]
+    db.scalars.return_value = [ReglaPago(combinacion="pleno", multiplicador=36)]
+    validar = AsyncMock()
+    monkeypatch.setattr(juegos_http, "validar_apuestas", validar)
+    monkeypatch.setattr(partidas, "procesar", AsyncMock(return_value=partida))
+    lineas = [juegos_http.LineaApuesta(tipo="pleno", seleccion="17", monto=50)]
+    assert (
+        await partidas.registrar_apuesta(
+            db,
+            usuario,
+            sesion.id_sesion,
+            juego_id,
+            partida.id_partida,
+            50,
+            "127.0.0.1",
+            lineas,
+        )
+        is partida
+    )
+    validar.assert_awaited_once_with("http://ruleta:8004", 50, 20, 1000, 1, {"pleno": 36}, lineas)
+    filas = db.add_all.call_args.args[0]
+    assert [(a.tipo_apuesta, a.seleccion, a.monto_apuesta) for a in filas] == [("pleno", "17", 50)]
+
+    db.execute.return_value.one.return_value = (config, juego)
+    db.scalars.side_effect = [[ReglaPago(combinacion="pleno", multiplicador=36)], filas]
+    mock_resultado = juegos_http.ResultadoJuego(
+        resultado=["17", "negro"], premio=1800, pagos_apuestas=[1800]
+    )
+    monkeypatch.setattr(juegos_http, "resolver", AsyncMock(return_value=mock_resultado))
+    assert await partidas._resolver(db, partida) is mock_resultado
+    assert filas[0].monto_pago == 1800
+
+
+async def test_blackjack_accion_repetida_publica_solo_la_mano_visible(
+    partida: Partida,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    usuario = uuid4()
+    db = _bd()
+    partida.fase_saga, partida.revision_mano = "esperar_accion", 0
+    partida.mano_privada = {"mazo": ["A♣"], "banca": ["6♥", "7♥"]}
+    sesion = SesionJuego(estado_sesion="abierta", fecha_inicio=datetime.now(UTC))
+    db.execute.return_value.one_or_none.return_value = (partida, sesion)
+    db.execute.return_value.one.return_value = (
+        ConfiguracionJuego(apuesta_minima=25, apuesta_maxima=800, version_config=1),
+        Juego(tipo_juego="cartas", ruta_servicio="http://blackjack:8005"),
+    )
+    db.scalars.return_value = [ReglaPago(combinacion="natural", multiplicador=2.5)]
+    respuesta = juegos_http.ResultadoBlackjack(
+        estado={"mazo": [], "banca": ["6♥", "7♥"]},
+        vista=juegos_http.VistaBlackjack(
+            jugador=["5♠", "4♣", "A♣"],
+            banca=["6♥"],
+            puntos_jugador=20,
+            puntos_banca=None,
+            desenlace="en_curso",
+        ),
+        premio=0,
+    )
+    motor = AsyncMock(return_value=respuesta)
+    monkeypatch.setattr(juegos_http, "blackjack", motor)
+    monkeypatch.setattr(partidas, "procesar", AsyncMock(return_value=partida))
+    entrada = juegos.AccionBlackjackEntrada(accion="pedir", revision=0)
+    jugador = UsuarioAutenticado(id_usuario=str(usuario), rol="jugador")
+    primera = await juegos.actuar_blackjack(partida.id_partida, entrada, jugador, db)
+    repetida = await juegos.actuar_blackjack(partida.id_partida, entrada, jugador, db)
+    assert primera == repetida
+    assert primera.revision_mano == 1
+    assert primera.mano is not None
+    assert primera.mano.banca == ["6♥"]
+    assert "mazo" not in primera.model_dump_json()
+    assert "7♥" not in primera.model_dump_json()
+    motor.assert_awaited_once()
+
+    abandono = juegos.AccionBlackjackEntrada(accion="abandonar", revision=1)
+    await juegos.actuar_blackjack(partida.id_partida, abandono, jugador, db)
+    assert partida.fase_saga == "compensacion"
+
+
+async def test_adaptadores_de_ruleta_y_blackjack(monkeypatch: pytest.MonkeyPatch) -> None:
+    respuestas = iter(
+        [
+            httpx.Response(204),
+            httpx.Response(422, json={"codigo": "REGLA", "mensaje": "selección inválida"}),
+            httpx.Response(
+                200, json={"resultado": ["0", "verde"], "premio": 0, "pagos_apuestas": [0]}
+            ),
+            httpx.Response(
+                200,
+                json={
+                    "estado": {},
+                    "vista": {
+                        "jugador": ["7♣", "K♠"],
+                        "banca": ["3♦"],
+                        "puntos_jugador": 17,
+                        "puntos_banca": None,
+                        "desenlace": "en_curso",
+                    },
+                    "premio": 0,
+                },
+            ),
+        ]
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: next(respuestas))
+    ) as cliente:
+        monkeypatch.setattr(juegos_http, "obtener_cliente_http", lambda: cliente)
+        linea = juegos_http.LineaApuesta(tipo="pleno", seleccion="17", monto=50)
+        await juegos_http.validar_apuestas(
+            "http://ruleta:8004", 50, 20, 1000, 1, {"pleno": 36}, [linea]
+        )
+        with pytest.raises(ErrorReglaNegocio, match="selección inválida"):
+            await juegos_http.validar_apuestas(
+                "http://ruleta:8004", 50, 20, 1000, 1, {"pleno": 36}, [linea]
+            )
+        r = await juegos_http.resolver(
+            "http://ruleta:8004", 50, 20, 1000, 1, {"pleno": 36}, apuestas=[linea]
+        )
+        assert r.pagos_apuestas == [0]
+        b = await juegos_http.blackjack(
+            "http://blackjack:8005", 50, 25, 800, 1, {"natural": "2.50"}
+        )
+        assert b.vista.puntos_banca is None
 
 
 async def test_http_distingue_rechazo_de_la_billetera_y_respuesta_incierta(

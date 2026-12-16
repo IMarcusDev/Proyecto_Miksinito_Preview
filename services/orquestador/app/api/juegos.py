@@ -3,7 +3,7 @@
 import json
 from datetime import UTC, datetime
 from ipaddress import ip_address
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -14,9 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencias import requiere_roles
 from app.application import partidas
 from app.application.seguridad import UsuarioAutenticado
-from app.infrastructure import consultas
+from app.infrastructure import consultas, juegos_http
 from app.infrastructure.bd import obtener_sesion
-from app.infrastructure.modelos import ReglaPago
+from app.infrastructure.modelos import Partida, ReglaPago
 
 router = APIRouter(prefix="/juegos", tags=["juegos"])
 Jugador = Annotated[UsuarioAutenticado, Depends(requiere_roles("jugador"))]
@@ -63,6 +63,13 @@ class ApuestaEntrada(BaseModel):
     id_sesion: UUID
     id_juego: UUID
     monto: StrictInt = Field(gt=0)
+    apuestas: list[juegos_http.LineaApuesta] | None = Field(
+        default=None, min_length=1, max_length=1000
+    )
+
+
+class LiquidacionApuesta(juegos_http.LineaApuesta):
+    premio: int
 
 
 class ApuestaRespuesta(BaseModel):
@@ -71,6 +78,16 @@ class ApuestaRespuesta(BaseModel):
     resultado: list[str] | None
     premio: int
     saldo: dict[str, int] | None
+    apuestas: list[LiquidacionApuesta] | None = None
+    mano: juegos_http.VistaBlackjack | None = None
+    revision_mano: int = 0
+
+
+class AccionBlackjackEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    accion: Literal["pedir", "plantarse", "abandonar"]
+    revision: StrictInt = Field(ge=0)
 
 
 @router.post("/sesiones")
@@ -84,6 +101,33 @@ async def iniciar_sesion(jugador: Jugador, db: Conexion) -> SesionRespuesta:
 @router.delete("/sesiones/{id_sesion}", status_code=204)
 async def cerrar_sesion(id_sesion: UUID, jugador: Jugador, db: Conexion) -> None:
     await partidas.cerrar_sesion(db, UUID(jugador.id_usuario), id_sesion)
+
+
+@router.get("/sesiones/{id_sesion}/blackjack")
+async def consultar_mano_activa(
+    id_sesion: UUID, jugador: Jugador, db: Conexion
+) -> ApuestaRespuesta | None:
+    partida = await partidas.mano_activa(db, UUID(jugador.id_usuario), id_sesion)
+    return _respuesta_partida(partida) if partida else None
+
+
+@router.get("/partidas/{id_partida}")
+async def consultar_partida(id_partida: UUID, jugador: Jugador, db: Conexion) -> ApuestaRespuesta:
+    partida = await partidas.consultar_partida(db, UUID(jugador.id_usuario), id_partida)
+    return _respuesta_partida(partida)
+
+
+@router.post("/partidas/{id_partida}/acciones")
+async def actuar_blackjack(
+    id_partida: UUID,
+    datos: AccionBlackjackEntrada,
+    jugador: Jugador,
+    db: Conexion,
+) -> ApuestaRespuesta:
+    partida = await partidas.actuar_blackjack(
+        db, UUID(jugador.id_usuario), id_partida, datos.accion, datos.revision
+    )
+    return _respuesta_partida(partida)
 
 
 @router.post("/apuestas")
@@ -106,13 +150,36 @@ async def registrar_apuesta(
         datos.id_partida,
         datos.monto,
         ip,
+        datos.apuestas,
     )
+    detalle = None
+    if datos.apuestas:
+        detalle = [
+            LiquidacionApuesta(
+                tipo=a.tipo_apuesta,
+                seleccion=a.seleccion,
+                monto=a.monto_apuesta,
+                premio=a.monto_pago,
+            )
+            for a in await partidas.consultar_apuestas(db, datos.id_partida)
+        ]
+    return _respuesta_partida(partida, detalle)
+
+
+def _respuesta_partida(
+    partida: Partida, detalle: list[LiquidacionApuesta] | None = None
+) -> ApuestaRespuesta:
     return ApuestaRespuesta(
         id_partida=partida.id_partida,
         estado_partida=partida.estado_partida,
         resultado=json.loads(partida.resultado) if partida.resultado else None,
         premio=partida.monto_premio,
         saldo=partida.saldo_final,
+        apuestas=detalle,
+        mano=juegos_http.VistaBlackjack.model_validate(partida.mano_publica)
+        if partida.mano_publica
+        else None,
+        revision_mano=partida.revision_mano,
     )
 
 
