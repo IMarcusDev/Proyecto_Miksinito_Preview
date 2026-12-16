@@ -202,6 +202,22 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     )
 
 
+async def test_sorteo_reutiliza_la_configuracion_validada_al_registrar(
+    partida: Partida, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = _bd()
+    resolver = AsyncMock(return_value=juegos_http.ResultadoJuego(resultado=["A"] * 3, premio=500))
+    monkeypatch.setattr(juegos_http, "resolver", resolver)
+    config = ConfiguracionJuego(apuesta_minima=10, apuesta_maxima=500, version_config=2)
+    juego = Juego(tipo_juego="maquina", ruta_servicio="http://motor:8003")
+
+    await partidas._resolver(db, partida, (config, juego, {"A-A-A": 10}))
+
+    resolver.assert_awaited_once_with("http://motor:8003", 50, 10, 500, 2, {"A-A-A": 10})
+    db.execute.assert_not_awaited()
+    db.scalars.assert_not_awaited()
+
+
 async def test_cierra_una_partida_sin_premio_al_confirmar_su_auditoria(
     partida: Partida, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -318,8 +334,9 @@ async def test_ruleta_valida_antes_de_registrar_y_conserva_las_lineas(
     juego = Juego(tipo_juego="mesa", ruta_servicio="http://ruleta:8004")
     db.scalar.side_effect = [sesion, partida.id_partida]
     db.get.return_value = None
-    db.execute.return_value.one_or_none.return_value = (config, juego)
-    db.scalars.return_value = [ReglaPago(combinacion="pleno", multiplicador=36)]
+    db.execute.return_value.all.return_value = [
+        (config, juego, ReglaPago(combinacion="pleno", multiplicador=36))
+    ]
     validar = AsyncMock()
     monkeypatch.setattr(juegos_http, "validar_apuestas", validar)
     monkeypatch.setattr(partidas, "procesar", AsyncMock(return_value=partida))
