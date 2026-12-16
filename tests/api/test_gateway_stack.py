@@ -103,7 +103,8 @@ async def test_el_gateway_llega_a_cada_servicio(
     privada = (RAIZ / "secretos" / "jwt_privada.pem").read_bytes()
 
     respuesta = await gateway.get(
-        f"/api/{prefijo}/inexistente", headers={"Authorization": f"Bearer {_token(privada)}"}
+        f"/api/{prefijo}/inexistente",
+        headers={"Authorization": f"Bearer {_token(privada, rol='administrador')}"},
     )
 
     assert respuesta.status_code == 404, f"{servicio}: {respuesta.text}"

@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
+from app.api.administracion import router as router_administracion
 from app.api.billetera import router as router_billetera
 from app.api.composicion import (
     obtener_auditoria,
@@ -20,6 +21,7 @@ from app.api.composicion import (
 )
 from app.api.cuentas import router as router_cuentas
 from app.api.errores import registrar_manejadores_error
+from app.api.juego_responsable import router as router_responsable
 from app.api.movimientos_juego import router as router_movimientos
 from app.api.salud import router as router_salud
 from app.application.cuentas import Dependencias, ReintentarVerificaciones
@@ -83,6 +85,8 @@ def crear_aplicacion() -> FastAPI:
     app.include_router(router_cuentas)
     app.include_router(router_billetera)
     app.include_router(router_movimientos)
+    app.include_router(router_responsable)
+    app.include_router(router_administracion)
 
     Instrumentator(excluded_handlers=list(RUTAS_OPERACION)).instrument(app).expose(
         app, endpoint="/metricas", include_in_schema=False

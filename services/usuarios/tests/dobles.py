@@ -14,6 +14,7 @@ from app.application.puertos import (
     Billetera,
     CodigoActivacion,
     EventoAuditoria,
+    LimiteResponsable,
     PaginaMovimientos,
     Paquete,
     Persona,
@@ -138,6 +139,9 @@ class RepoTransacciones(_Repos):
     async def agregar(self, transaccion: Transaccion) -> None:
         self.d.transacciones.append(transaccion)
 
+    async def sumar_apuestas_regulares_desde(self, id_billetera: UUID, desde: datetime) -> int:
+        return 0
+
     async def contar_compras_desde(self, id_billetera: UUID, desde: datetime) -> int:
         return sum(
             1
@@ -166,7 +170,20 @@ class RepoTransacciones(_Repos):
 
 
 class RepoLimites(_Repos):
-    async def limite_compras_diarias(self, id_usuario: UUID) -> int:
+    async def limite_con_alertas(
+        self, id_usuario: UUID, tipo: str, ahora: datetime
+    ) -> tuple[UUID, int]:
+        return id_usuario, self.d.limite_compras
+
+    async def registrar_alerta(
+        self, id_limite: UUID, porcentaje: int, accion: str, ahora: datetime
+    ) -> None:
+        pass
+
+    async def consultar(self, id_usuario: UUID, tipo: str, ahora: datetime) -> LimiteResponsable:
+        return LimiteResponsable(tipo, 100, 5000, 2000)
+
+    async def limite_compras_diarias(self, id_usuario: UUID, ahora: datetime) -> int:
         return self.d.limite_compras
 
     async def en_pausa(self, id_usuario: UUID, ahora: datetime) -> bool:

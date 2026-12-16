@@ -62,18 +62,47 @@ export const rutas: RouteRecordRaw[] = [
     component: () => import('@/views/BilleteraView.vue'),
     meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Billetera' },
   },
-  // Inicio provisional del administrador y del auditor hasta A01 y A04 (Iteración 4).
+  {
+    path: '/billetera/canje',
+    name: RUTAS.canje,
+    component: () => import('@/views/CanjeView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Canjear fichas' },
+  },
+  {
+    path: '/juego-responsable',
+    name: RUTAS.juegoResponsable,
+    component: () => import('@/views/JuegoResponsableView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Juego responsable' },
+  },
+  {
+    path: '/juego-responsable/limite',
+    name: RUTAS.limiteAlcanzado,
+    component: () => import('@/views/LimiteAlcanzadoView.vue'),
+    meta: { roles: ['jugador'], requiereCuentaActiva: true, titulo: 'Límite alcanzado' },
+  },
   {
     path: '/admin/estadisticas',
     name: RUTAS.adminEstadisticas,
-    component: () => import('@/views/PanelRolView.vue'),
-    meta: { roles: ['administrador', 'auditor_cumplimiento'], titulo: 'Panel' },
+    component: () => import('@/views/EstadisticasView.vue'),
+    meta: { roles: ['administrador', 'auditor_cumplimiento'], titulo: 'Estadísticas' },
+  },
+  {
+    path: '/admin/usuarios',
+    name: RUTAS.adminUsuarios,
+    component: () => import('@/views/AdminUsuariosView.vue'),
+    meta: { roles: ['administrador'], titulo: 'Jugadores' },
+  },
+  {
+    path: '/admin/juegos',
+    name: RUTAS.adminJuegos,
+    component: () => import('@/views/AdminJuegosView.vue'),
+    meta: { roles: ['administrador'], titulo: 'Configuración de juegos' },
   },
   {
     path: '/admin/auditoria',
     name: RUTAS.adminAuditoria,
-    component: () => import('@/views/PanelRolView.vue'),
-    meta: { roles: ['auditor_cumplimiento'], titulo: 'Panel' },
+    component: () => import('@/views/AuditoriaView.vue'),
+    meta: { roles: ['auditor_cumplimiento'], titulo: 'Auditoría' },
   },
   {
     path: '/estado',

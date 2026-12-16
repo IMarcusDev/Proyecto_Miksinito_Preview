@@ -93,6 +93,7 @@ class SesionJuego(Base):
     fecha_fin: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     minutos_jugados: Mapped[int] = mapped_column(SmallInteger)
     estado_sesion: Mapped[str] = mapped_column(String(20))
+    aviso_tiempo: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class Partida(Base):

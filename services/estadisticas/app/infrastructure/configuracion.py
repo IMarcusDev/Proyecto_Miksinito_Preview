@@ -23,6 +23,8 @@ class Configuracion(BaseSettings):
     max_desborde_pool: int = 5
 
     timeout_http_segundos: float = 5.0
+    url_ms_usuarios: str = "http://localhost:8001"
+    url_ms_orquestador: str = "http://localhost:8002"
 
     jwt_clave_publica: str = ""
     jwt_clave_publica_archivo: Path | None = None

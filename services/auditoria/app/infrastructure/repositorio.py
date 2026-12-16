@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Callable
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -42,6 +43,20 @@ class RepositorioBitacoraSql:
     def __init__(self, fabrica: async_sessionmaker[AsyncSession]) -> None:
         self._fabrica = fabrica
 
+    async def existe(self, id_evento: UUID) -> bool:
+        async with self._fabrica() as sesion:
+            return await sesion.get(Evento, id_evento) is not None
+
+    async def guardar_reporte(self, id_evento: UUID, formato: str, cantidad: int) -> None:
+        async with self._fabrica.begin() as sesion:
+            await sesion.execute(
+                text("""
+                INSERT INTO reporte_exportado (id_evento, formato, cantidad_eventos)
+                VALUES (:id, :formato, :cantidad)
+            """),
+                {"id": id_evento, "formato": formato, "cantidad": cantidad},
+            )
+
     async def agregar(self, construir: Callable[[str], EventoAuditoria]) -> EventoAuditoria:
         async with self._fabrica() as sesion, sesion.begin():
             await sesion.execute(
@@ -76,7 +91,7 @@ class RepositorioBitacoraSql:
         return evento
 
     async def consultar(
-        self, filtro: FiltroEventos, desplazamiento: int, limite: int
+        self, filtro: FiltroEventos, desplazamiento: int, limite: int | None
     ) -> PaginaEventos:
         consulta = _con_tipo()
         if filtro.id_usuario:
@@ -88,6 +103,10 @@ class RepositorioBitacoraSql:
         if filtro.hasta:
             consulta = consulta.where(Evento.fecha_evento <= filtro.hasta)
         async with self._fabrica() as sesion:
+            if limite is None:
+                filas = await sesion.execute(consulta.order_by(Evento.secuencia.desc()))
+                eventos = [_a_dominio(fila) for fila in filas]
+                return PaginaEventos(len(eventos), eventos)
             total = await sesion.scalar(select(func.count()).select_from(consulta.subquery()))
             filas = await sesion.execute(
                 consulta.order_by(Evento.secuencia.desc()).offset(desplazamiento).limit(limite)
