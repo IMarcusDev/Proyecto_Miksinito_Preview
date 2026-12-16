@@ -1,13 +1,15 @@
 """Pruebas de transición y fallos parciales de la saga HU-06."""
 
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import httpx
 import pytest
+from fastapi import Request
 
-from app.api import juegos
+from app.api import estadisticas, juegos
 from app.application import partidas
 from app.application.seguridad import UsuarioAutenticado
 from app.domain.errores import ErrorReglaNegocio, ErrorServicioExterno
@@ -20,6 +22,16 @@ from app.infrastructure.modelos import (
     ReglaPago,
     SesionJuego,
 )
+
+
+@pytest.fixture(autouse=True)
+def limites_personales(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(juegos_http, "registrar_evento", AsyncMock())
+    monkeypatch.setattr(
+        juegos_http,
+        "limites_sesion",
+        AsyncMock(return_value=juegos_http.LimitesSesion(minutos=120, en_pausa=False)),
+    )
 
 
 @pytest.fixture
@@ -43,6 +55,111 @@ def _bd() -> MagicMock:
     db.scalars = AsyncMock(return_value=MagicMock())
     db.get = AsyncMock()
     return db
+
+
+async def test_configuracion_publica_version_con_la_tabla_de_pagos(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _bd()
+    id_juego = uuid4()
+    db.get.return_value = Juego(id_juego=id_juego, tipo_juego="mesa", habilitado=True)
+    previa = ConfiguracionJuego(
+        version_config=1, apuesta_minima=5, apuesta_maxima=400, vigente=True
+    )
+    db.scalar.return_value = previa
+    db.scalars.return_value = [ReglaPago(combinacion="pleno", multiplicador=Decimal("36"))]
+    db.flush = AsyncMock()
+    auditoria = AsyncMock()
+    monkeypatch.setattr(juegos_http, "registrar_evento", auditoria)
+    admin = UsuarioAutenticado(str(uuid4()), "administrador")
+    peticion = Request({"type": "http", "client": ("127.0.0.1", 1234)})
+    config = juegos.ConfiguracionEntrada(
+        version=1,
+        habilitado=False,
+        apuesta_minima=10,
+        apuesta_maxima=500,
+        pagos={"pleno": Decimal("35")},
+    )
+    assert await juegos.configurar(id_juego, config, admin, db, peticion) == {"version": 2}
+    assert previa.vigente is False
+    nueva = db.add.call_args.args[0]
+    assert (nueva.version_config, nueva.apuesta_maxima, nueva.vigente) == (2, 500, True)
+    regla = db.add_all.call_args.args[0][0]
+    assert (regla.id_configuracion, regla.multiplicador) == (nueva.id_configuracion, 35)
+    assert auditoria.await_args.args[-1]["pagos"] == {"pleno": "36"}
+
+
+async def test_configuracion_rechaza_minimo_igual_y_tabla_incompleta() -> None:
+    db = _bd()
+    id_juego = uuid4()
+    admin = UsuarioAutenticado(str(uuid4()), "administrador")
+    peticion = Request({"type": "http"})
+    datos = juegos.ConfiguracionEntrada(
+        version=1,
+        habilitado=True,
+        apuesta_minima=10,
+        apuesta_maxima=10,
+        pagos={},
+    )
+    with pytest.raises(ErrorReglaNegocio, match="mínima"):
+        await juegos.configurar(id_juego, datos, admin, db, peticion)
+    db.get.return_value = Juego(tipo_juego="mesa")
+    db.scalar.return_value = ConfiguracionJuego(version_config=1)
+    db.scalars.return_value = [ReglaPago(combinacion="pleno", multiplicador=Decimal("36"))]
+    datos.apuesta_maxima = 500
+    with pytest.raises(ErrorReglaNegocio, match="combinaciones"):
+        await juegos.configurar(id_juego, datos, admin, db, peticion)
+    db.add.assert_not_called()
+
+
+async def test_canje_llama_a_la_billetera_solo_sin_partidas(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _bd()
+    usuario, id_canje = uuid4(), uuid4()
+    credencial = UsuarioAutenticado(str(usuario), "jugador")
+    solicitud = Request({"type": "http", "client": ("127.0.0.1", 1234)})
+    datos = juegos.CanjeEntrada(id_canje=id_canje, cantidad_fichas=100)
+    ahora = datetime.now(UTC)
+    post = AsyncMock(
+        return_value=httpx.Response(
+            201,
+            request=httpx.Request("POST", "http://usuarios.local"),
+            json={
+                "id_transaccion": str(id_canje),
+                "cantidad_fichas": 100,
+                "valor_simulado": "10.00",
+                "saldo_regular": 400,
+                "fecha_transaccion": ahora.isoformat(),
+            },
+        )
+    )
+    monkeypatch.setattr(juegos_http, "_post", post)
+    db.scalar.return_value = uuid4()
+    with pytest.raises(ErrorReglaNegocio, match="Termina tu partida"):
+        await juegos.canjear(datos, credencial, db, solicitud)
+    post.assert_not_awaited()
+    db.scalar.return_value = None
+    respuesta = await juegos.canjear(datos, credencial, db, solicitud)
+    assert respuesta.id_transaccion == id_canje
+    assert respuesta.saldo_regular == 400
+    assert post.await_args.args[1]["id_usuario"] == str(usuario)
+    post.return_value = httpx.Response(422, json={"codigo": "CANJE_INVALIDO", "mensaje": "Saldo"})
+    with pytest.raises(ErrorReglaNegocio, match="Saldo"):
+        await juegos.canjear(datos, credencial, db, solicitud)
+
+
+async def test_estadisticas_conserva_los_totales_por_juego_y_dia() -> None:
+    ahora = datetime.now(UTC)
+    db = _bd()
+    db.execute.return_value = [(ahora.date(), "Ruleta europea", 10, 500, 450)]
+    datos = await estadisticas.estadisticas(ahora - timedelta(days=1), ahora, db)
+    assert (datos[0].fecha, datos[0].partidas, datos[0].apostadas, datos[0].pagadas) == (
+        ahora.date(),
+        10,
+        500,
+        450,
+    )
 
 
 async def test_cierra_con_premio_tras_persistir_resultado(
@@ -130,7 +247,7 @@ async def test_reutiliza_sesion_vigente_y_cierra_al_vencer() -> None:
     )
     db = _bd()
     db.scalar.return_value = sesion
-    assert await partidas.iniciar_sesion(db, usuario) is sesion
+    assert await partidas.iniciar_sesion(db, usuario, timedelta(minutes=120)) is sesion
     sesion.fecha_inicio = inicio - timedelta(minutes=121)
     await partidas.cerrar_sesion(db, usuario, sesion.id_sesion)
     assert sesion.estado_sesion == "cerrada_limite"

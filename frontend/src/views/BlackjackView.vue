@@ -5,6 +5,7 @@ import AvisoBanner from '@/components/base/AvisoBanner.vue'
 import BotonBase from '@/components/base/BotonBase.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
 import { ErrorApi } from '@/services/http'
+import AvisoLimiteApuesta from '@/components/billetera/AvisoLimiteApuesta.vue'
 import * as api from '@/services/juegos'
 import { useBilleteraStore } from '@/stores/billetera'
 import { erroresDe } from '@/utils/errores'
@@ -19,6 +20,7 @@ const pendiente = ref<api.SolicitudApuesta>()
 const accionPendiente = ref<{ tipo: api.AccionBlackjack; revision: number }>()
 const ocupada = ref(false)
 const error = ref<string | null>(null)
+const limiteRechazado = ref(false)
 const mano = computed(() => partida.value?.mano)
 const enCurso = computed(() => partida.value?.estado_partida === 'en_curso')
 const saldoTotal = computed(() => {
@@ -89,6 +91,7 @@ async function repartir(): Promise<void> {
         if (activa) await mostrar(activa)
       }
     }
+    limiteRechazado.value = fallo instanceof ErrorApi && fallo.codigo === 'LIMITE_APUESTAS'
     error.value = erroresDe(fallo, {}).general
   } finally {
     ocupada.value = false
@@ -151,6 +154,10 @@ async function actuar(tipo: api.AccionBlackjack): Promise<void> {
       </section>
       <aside>
         <h2>Blackjack europeo</h2>
+        <AvisoLimiteApuesta
+          :saldo="partida?.saldo"
+          :rechazado="Boolean(error && limiteRechazado)"
+        />
         <p>La banca pide carta hasta 16 y se planta con 17.</p>
         <p v-if="saldoTotal !== null">Saldo actualizado {{ formatearFichas(saldoTotal) }}</p>
         <p v-if="partida?.estado_partida === 'cerrada'">

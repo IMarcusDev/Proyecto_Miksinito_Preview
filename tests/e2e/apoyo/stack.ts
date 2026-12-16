@@ -1,5 +1,5 @@
 /** Apoyo de las E2E: datos de prueba, código desde Mailpit y precondiciones en bd_usuarios. */
-import { randomInt, randomUUID } from 'node:crypto'
+import { createHmac, randomInt, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -218,4 +218,27 @@ export async function activarEIngresar(pagina: Page, a: Aspirante): Promise<void
 export async function registrarYActivarJugador(pagina: Page, jugador: Aspirante): Promise<void> {
   await registrar(pagina, jugador)
   await activarEIngresar(pagina, jugador)
+}
+
+function codigoTotp(secreto: string): string {
+  const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  const bits = Array.from(secreto.toUpperCase().replace(/=+$/, ''), (letra) =>
+    alfabeto.indexOf(letra).toString(2).padStart(5, '0'),
+  ).join('')
+  const clave = Buffer.from((bits.match(/[01]{8}/g) ?? []).map((byte) => parseInt(byte, 2)))
+  const contador = Buffer.alloc(8)
+  contador.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)))
+  const hmac = createHmac('sha1', clave).update(contador).digest()
+  const inicio = (hmac.at(-1) ?? 0) & 15
+  return String((hmac.readUInt32BE(inicio) & 0x7fffffff) % 1_000_000).padStart(6, '0')
+}
+
+export async function ingresarConTotp(pagina: Page, rol: 'ADMIN_PRUEBA' | 'AUDITOR_PRUEBA'): Promise<void> {
+  const config = variables()
+  await pagina.goto('/iniciar-sesion')
+  await pagina.getByLabel('Correo electrónico').fill(config[`${rol}_CORREO`] ?? '')
+  await pagina.getByLabel('Contraseña', { exact: true }).fill(config[`${rol}_CLAVE`] ?? '')
+  await pagina.getByRole('button', { name: 'Ingresar' }).click()
+  const campo = pagina.getByLabel('Dígito 1 de 6', { exact: true })
+  await campo.fill(codigoTotp(config[`${rol}_TOTP`] ?? ''))
 }

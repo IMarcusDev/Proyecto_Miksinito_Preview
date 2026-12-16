@@ -50,7 +50,9 @@ class ValidadorJWT:
             raise ErrorNoAutenticado(
                 "El token contiene un rol desconocido.", codigo="TOKEN_INVALIDO"
             )
-        return UsuarioAutenticado(id_usuario=str(datos["sub"]), rol=cast(Rol, rol))
+        return UsuarioAutenticado(
+            id_usuario=str(datos["sub"]), rol=cast(Rol, rol), emitido=float(datos["iat"])
+        )
 
 
 @lru_cache

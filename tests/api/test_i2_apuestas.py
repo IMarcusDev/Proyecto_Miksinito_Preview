@@ -90,6 +90,7 @@ async def test_pa04_y_cpr08_premio_mixto_idempotente(
         assert datos["resultado"] == ["7", "7", "7"]
         assert datos["premio"] == 10_000
         assert datos["saldo"]["saldo_promocional"] == 7_500
+        assert datos["saldo"]["apostado_hoy"] == 50
         assert datos["saldo"]["saldo_regular"] == saldo - 200 + 10_000 - 7_500
     historial = await gateway.get("/api/billetera/movimientos", headers=cabecera)
     tipos = [
@@ -176,9 +177,39 @@ async def test_sesion_vencida_rechaza_apuesta_y_se_cierra(
     ] == inicial
 
 
-async def test_cp11_cpr03_cien_apuestas_concurrentes(gateway: httpx.AsyncClient) -> None:
+async def test_cp11_cpr03_cien_apuestas_concurrentes(
+    gateway: httpx.AsyncClient, base_juegos: asyncpg.Connection
+) -> None:
     cabecera, sesion, inicial = await _cuenta(gateway, (5000,))
-    juego = str(UUID(int=1))
+    perfil = await gateway.get("/api/usuarios/yo", headers=cabecera)
+    usuarios = await asyncpg.connect(
+        host="localhost",
+        port=5433,
+        user="app_usuarios",
+        database="bd_usuarios",
+        password=variables()["CLAVE_APP_USUARIOS"],
+    )
+    try:
+        await usuarios.execute(
+            """
+            WITH gasto AS (
+                INSERT INTO transaccion
+                    (id_transaccion, id_billetera, tipo_transaccion, tipo_ficha,
+                     monto_fichas, saldo_resultante, fecha_transaccion)
+                SELECT $2, id_billetera, 'apuesta', 'promocional',
+                       saldo_promocional, 0, now() - interval '1 day'
+                FROM billetera WHERE id_usuario = $1
+                RETURNING id_billetera
+            )
+            UPDATE billetera SET saldo_promocional = 0
+            WHERE id_billetera IN (SELECT id_billetera FROM gasto)
+        """,
+            UUID(perfil.json()["id_usuario"]),
+            uuid4(),
+        )
+    finally:
+        await usuarios.close()
+    juego = await _juego(base_juegos, _url_juego_prueba())
     respuestas = await asyncio.gather(
         *[
             gateway.post("/api/juegos/apuestas", headers=cabecera, json=_apuesta(sesion, juego, 50))
@@ -208,5 +239,11 @@ async def test_cp11_cpr03_cien_apuestas_concurrentes(gateway: httpx.AsyncClient)
         )
         == saldo["saldo_total"]
     )
-    assert saldo["saldo_total"] == inicial - 2000 + sum(r["premio"] for r in exitos)
+    consumo_regular = sum(
+        m["monto_fichas"]
+        for m in movimientos
+        if m["tipo_transaccion"] == "apuesta" and m["tipo_ficha"] == "regular"
+    )
+    assert consumo_regular == 2000
+    assert saldo["saldo_total"] == inicial - 150 - 2000 + sum(r["premio"] for r in exitos)
     assert min(saldo["saldo_regular"], saldo["saldo_promocional"]) >= 0

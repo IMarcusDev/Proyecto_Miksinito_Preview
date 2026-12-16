@@ -59,7 +59,7 @@ async def test_sin_token_de_servicio_no_se_registran_eventos(
     respuesta = await cliente.post("/auditoria/eventos", json=EVENTO, headers=_como("jugador"))
 
     assert respuesta.status_code == 403
-    assert repositorio.eventos == []
+    assert [evento.tipo_evento for evento in repositorio.eventos] == ["intento_no_autorizado"]
 
 
 async def test_ip_invalida_se_rechaza(cliente: httpx.AsyncClient) -> None:
@@ -110,7 +110,7 @@ async def test_cpr05_no_existe_operacion_para_modificar_eventos(
         metodo, f"/auditoria/eventos/{uuid.uuid4()}", headers=_como("auditor")
     )
 
-    assert respuesta.status_code in (404, 405)
+    assert respuesta.status_code == 403
 
 
 async def test_el_auditor_verifica_la_cadena(

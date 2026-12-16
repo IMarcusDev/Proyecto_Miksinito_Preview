@@ -60,7 +60,10 @@ def validador() -> ValidadorJWT:
 def test_token_valido_devuelve_el_usuario(validador: ValidadorJWT) -> None:
     usuario = validador.validar(_token())
 
-    assert usuario == UsuarioAutenticado("6f1c1d1e-0000-4000-8000-000000000001", "jugador")
+    assert usuario == UsuarioAutenticado(
+        "6f1c1d1e-0000-4000-8000-000000000001", "jugador", usuario.emitido
+    )
+    assert usuario.emitido is not None
 
 
 @pytest.mark.parametrize(

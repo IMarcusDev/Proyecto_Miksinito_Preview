@@ -54,6 +54,13 @@ async def test_blackjack_interrumpido_devuelve_apuesta_y_no_expone_el_mazo() -> 
         )
         assert intento.status_code == 409
 
+        canje = await cliente.post(
+            "/api/juegos/canjes",
+            headers=cabecera,
+            json={"id_canje": str(uuid4()), "cantidad_fichas": 100},
+        )
+        assert canje.json()["codigo"] == "PARTIDA_EN_CURSO"
+
         cierre = await cliente.delete(f"/api/juegos/sesiones/{id_sesion}", headers=cabecera)
         assert cierre.status_code == 204
         anulada = await cliente.get(f"/api/juegos/partidas/{id_partida}", headers=cabecera)
