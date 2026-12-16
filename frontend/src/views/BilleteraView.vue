@@ -8,6 +8,7 @@ import BarraProgreso from '@/components/base/BarraProgreso.vue'
 import BotonBase from '@/components/base/BotonBase.vue'
 import HistorialBilletera from '@/components/billetera/HistorialBilletera.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
+import { RUTAS } from '@/router/nombres'
 import { ErrorApi } from '@/services/http'
 import { listarPaquetes } from '@/services/billetera'
 import { useBilleteraStore } from '@/stores/billetera'
@@ -87,12 +88,16 @@ function seleccionarConTeclado(evento: KeyboardEvent, indice: number): void {
     <header class="encabezado">
       <h1 class="encabezado__titulo">Billetera</h1>
       <p class="encabezado__texto">Compra fichas con dinero simulado.</p>
+      <RouterLink :to="{ name: RUTAS.canje }">Canjear fichas regulares</RouterLink>
     </header>
 
     <AvisoBanner class="bloque">
       Valor de referencia: 1 ficha = USD 0,10 simulados. No se procesan pagos reales.
     </AvisoBanner>
     <AvisoBanner v-if="error" tono="peligro" class="bloque">{{ error }}</AvisoBanner>
+    <RouterLink v-if="mensajeLimite" :to="{ name: RUTAS.limiteAlcanzado }"
+      >Ver saldo y canje</RouterLink
+    >
 
     <div class="billetera">
       <section aria-labelledby="titulo-paquetes">
