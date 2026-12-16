@@ -132,7 +132,7 @@ jobs:
         env:
           CI: "true"
           URL_BASE: https://localhost
-          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 2' }}
+          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 3' }}
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
