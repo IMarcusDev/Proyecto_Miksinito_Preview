@@ -4,7 +4,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 import httpx
-from pydantic import BaseModel, Field, StrictInt, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 
 from app.domain.errores import ErrorReglaNegocio, ErrorServicioExterno
 from app.infrastructure.configuracion import obtener_configuracion
@@ -20,6 +20,29 @@ class SaldoJuego(BaseModel):
 
 class ResultadoJuego(BaseModel):
     resultado: list[str] = Field(min_length=1, max_length=10)
+    premio: StrictInt = Field(ge=0, le=250_000)
+    pagos_apuestas: list[StrictInt] | None = None
+
+
+class LineaApuesta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tipo: str = Field(min_length=1, max_length=30)
+    seleccion: str = Field(min_length=1, max_length=50)
+    monto: StrictInt = Field(gt=0)
+
+
+class VistaBlackjack(BaseModel):
+    jugador: list[str]
+    banca: list[str]
+    puntos_jugador: int
+    puntos_banca: int | None
+    desenlace: Literal["en_curso", "ganadora", "natural", "empate", "perdida"]
+
+
+class ResultadoBlackjack(BaseModel):
+    estado: dict[str, Any]
+    vista: VistaBlackjack
     premio: StrictInt = Field(ge=0, le=250_000)
 
 
@@ -84,7 +107,14 @@ async def movimiento(
 
 
 async def resolver(
-    ruta: str, monto: int, minimo: int, maximo: int, version: int, pagos: dict[str, int]
+    ruta: str,
+    monto: int,
+    minimo: int,
+    maximo: int,
+    version: int,
+    pagos: dict[str, int],
+    *,
+    apuestas: list[LineaApuesta] | None = None,
 ) -> ResultadoJuego:
     respuesta = await _post(
         f"{ruta.rstrip('/')}/interno/juego/resolver",
@@ -94,9 +124,77 @@ async def resolver(
             "maximo": maximo,
             "version": version,
             "pagos": pagos,
+            **({"apuestas": [a.model_dump() for a in apuestas]} if apuestas else {}),
         },
     )
     return _leer(respuesta, ResultadoJuego)
+
+
+async def validar_apuestas(
+    ruta: str,
+    monto: int,
+    minimo: int,
+    maximo: int,
+    version: int,
+    pagos: dict[str, int],
+    apuestas: list[LineaApuesta],
+) -> None:
+    respuesta = await _post(
+        f"{ruta.rstrip('/')}/interno/juego/validar",
+        {
+            "monto": monto,
+            "minimo": minimo,
+            "maximo": maximo,
+            "version": version,
+            "pagos": pagos,
+            "apuestas": [a.model_dump() for a in apuestas],
+        },
+    )
+    if respuesta.status_code == 422:
+        rechazo = _leer_error(respuesta)
+        raise ErrorReglaNegocio(rechazo.mensaje, codigo=rechazo.codigo, regla=rechazo.regla)
+    if respuesta.status_code != 204:
+        raise ErrorServicioExterno("No se pudieron validar las apuestas del juego.")
+
+
+async def blackjack(
+    ruta: str,
+    monto: int,
+    minimo: int,
+    maximo: int,
+    version: int,
+    pagos: dict[str, str],
+    *,
+    accion: Literal["pedir", "plantarse"] | None = None,
+    estado: dict[str, Any] | None = None,
+) -> ResultadoBlackjack:
+    operacion = "actuar" if accion else "iniciar"
+    respuesta = await _post(
+        f"{ruta.rstrip('/')}/interno/juego/{operacion}",
+        {
+            "monto": monto,
+            "minimo": minimo,
+            "maximo": maximo,
+            "version": version,
+            "pagos": pagos,
+            **({"accion": accion, "estado": estado} if accion else {}),
+        },
+    )
+    resultado = _leer(respuesta, ResultadoBlackjack)
+    if resultado.vista.desenlace == "en_curso" and (
+        len(resultado.vista.banca) != 1
+        or resultado.vista.puntos_banca is not None
+        or resultado.premio
+    ):
+        raise ErrorServicioExterno("La vista de blackjack contiene un resultado anticipado.")
+    return resultado
+
+
+def _leer_error(respuesta: httpx.Response) -> RechazoDebito:
+    try:
+        return RechazoDebito.model_validate_json(respuesta.content)
+    except ValidationError as error:
+        raise ErrorServicioExterno("Respuesta de validación inválida.") from error
 
 
 async def auditar(

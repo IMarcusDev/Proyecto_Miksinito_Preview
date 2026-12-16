@@ -133,26 +133,35 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      creado: ${{ steps.tag.outputs.creado }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - id: tag
-        name: ¿Existe ya la versión?
+      - id: estado
+        name: Verificar el tag y el Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.catalogo.outputs.version }}
         run: |
-          etiqueta="v${{ needs.catalogo.outputs.version }}"
-          if git rev-parse "$etiqueta" >/dev/null 2>&1; then
-            echo "creado=false" >> "$GITHUB_OUTPUT"
-            echo "La versión $etiqueta ya existe: actualiza VERSION para publicar otra." >> "$GITHUB_STEP_SUMMARY"
+          etiqueta="v$VERSION"
+          publicados=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq "$etiqueta" <<< "$publicados"; then
+            echo "El Release $etiqueta ya está publicado." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if destino=$(git rev-parse --verify --quiet "refs/tags/$etiqueta^{commit}"); then
+            if [ "$destino" != "$GITHUB_SHA" ]; then
+              echo "::error::El tag $etiqueta apunta a $destino y el commit de entrega es $GITHUB_SHA."
+              exit 1
+            fi
+            echo "publicar=tag-existente" >> "$GITHUB_OUTPUT"
           else
-            echo "creado=true" >> "$GITHUB_OUTPUT"
+            echo "publicar=tag-nuevo" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Notas desde los commits (git-cliff)
-        if: steps.tag.outputs.creado == 'true'
+        if: steps.estado.outputs.publicar == 'tag-nuevo'
         uses: orhun/git-cliff-action@v4
         with:
           config: cliff.toml
@@ -161,12 +170,19 @@ jobs:
           OUTPUT: NOTAS.md
 
       - name: Crear tag y release
-        if: steps.tag.outputs.creado == 'true'
+        if: steps.estado.outputs.publicar == 'tag-nuevo'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           etiqueta="v${{ needs.catalogo.outputs.version }}"
           gh release create "$etiqueta" --target "$GITHUB_SHA" --title "$etiqueta" --notes-file NOTAS.md
+
+      - name: Publicar el Release del tag existente
+        if: steps.estado.outputs.publicar == 'tag-existente'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.catalogo.outputs.version }}
+        run: gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes
 
   desplegar-produccion:
     name: Desplegar en producción

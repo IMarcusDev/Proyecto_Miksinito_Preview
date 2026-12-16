@@ -48,10 +48,18 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | RNF-08 Extender el catálogo | RN-18 | CP-R08, juego de prueba registrado sin modificar el orquestador | `tests/api/test_i2_apuestas.py` | ✅ |
 | RNF-01 Rendimiento | KPI-08 | CP-R01, 50 jugadores y 20 partidas por cuenta con p95 ≤ 2 s | `tests/carga/locustfile.py`, `.github/workflows/cd-main.yml` | ⏳ p95 de 5,0 s en local |
 
+## Iteración 3: ruleta europea y blackjack
+
+| Requisito | Reglas | Prueba | Archivos | Estado |
+|---|---|---|---|---|
+| RF-09 Jugar ruleta europea | RN-14 a RN-16 | CP-09, frecuencia de los 37 números, caso del cero y pagos por apuesta | `services/ruleta/tests/unit/test_ruleta.py`, `tests/api/test_i3_ruleta.py` | ✅ |
+| RF-10 Jugar blackjack | RN-14 a RN-16, D-04 | CP-10, naturales, empate, mano pasada, banca en 17, carta oculta y devolución por cierre de sesión | `services/blackjack/tests/unit/test_manos.py`, `tests/api/test_i3_blackjack.py` | ✅ |
+| RF-11 Actualizar saldo e historial | RN-06, RN-16, RN-18 | Reintentos de una misma partida y revisión de mano, liquidación de varias apuestas y rechazo de revisiones obsoletas | `services/orquestador/tests/unit/test_partidas.py`, `tests/api/test_i3_*.py` | ✅ |
+| J07 Ruleta y J08 Blackjack | RF-09, RF-10 | Partidas completas y actualización del saldo por HTTPS a 360 y 1366 px | `tests/e2e/pruebas/i3-*.spec.ts` | ✅ |
+
 ## Iteraciones siguientes
 
 | Iteración | Requisitos | Reglas | Pruebas de aceptación | Estado |
 |---|---|---|---|---|
 | I1 | RF-01 a RF-05, RF-14, RNF-02, RNF-04, RNF-05 | RN-01 a RN-09, RN-20, RN-21 | PA-01, PA-02, PA-03; CP-01 a CP-05, CP-14, CP-R02, CP-R04, CP-R05 | ✅ (ver arriba) |
-| I3 | RF-09, RF-10 | RN-15, RN-16 | CP-09, CP-10 | ⏳ |
 | I4 | RF-06, RF-07, RF-12, RF-13, RF-15, RF-17 | RN-09 a RN-13, RN-17 a RN-19, RN-21 | PA-06 a PA-09; CP-06, CP-07, CP-12, CP-13, CP-15, CP-17, CP-R07 | ⏳ |
