@@ -73,7 +73,9 @@ class RegistrarMovimientoJuego:
                 if usuario is None or usuario.estado_cuenta is not EstadoCuenta.ACTIVA:
                     raise ErrorReglaNegocio("Solo una cuenta activa puede jugar.", regla="RN-04")
                 if await uow.limites.en_pausa(m.id_usuario, ahora):
-                    raise ErrorReglaNegocio("Tu cuenta está en pausa.", regla="RN-13")
+                    raise ErrorReglaNegocio(
+                        "Tu cuenta está en pausa.", codigo="CUENTA_EN_PAUSA", regla="RN-13"
+                    )
                 if m.monto > billetera.saldo_regular + billetera.saldo_promocional:
                     raise ErrorReglaNegocio(
                         "Tu saldo es insuficiente para la apuesta.",

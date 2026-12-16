@@ -1,7 +1,7 @@
 """PA-06 y PA-07 por el gateway con billetera y límites persistentes."""
 
 from datetime import datetime, timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -37,9 +37,10 @@ async def test_limites_pausa_y_canje_idempotente() -> None:
         jugador_pausado = await cliente.get(RUTA, headers=jugador)
         assert jugador_pausado.json()["pausa_hasta"] == r.json()["pausa_hasta"]
         sorteo = await cliente.post(
-            "/api/juegos/apuestas", headers=jugador, json=_apuesta(sesion, str(uuid4()), 50)
+            "/api/juegos/apuestas", headers=jugador, json=_apuesta(sesion, str(UUID(int=1)), 50)
         )
         assert sorteo.status_code == 422
+        assert sorteo.json()["codigo"] == "CUENTA_EN_PAUSA"
 
         canje = {"id_canje": str(uuid4()), "cantidad_fichas": 100}
         primero = await cliente.post("/api/juegos/canjes", headers=jugador, json=canje)

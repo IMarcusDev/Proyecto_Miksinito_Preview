@@ -158,7 +158,11 @@ async def registrar_apuesta(
         existente = await db.get(Partida, id_partida)
         if existente is None:
             ahora = datetime.now(UTC)
-            if not await _vigente(sesion, usuario):
+            # Durante los primeros 30 minutos la sesión no puede vencer por tiempo.
+            # La billetera sigue validando la pausa y el estado de cuenta antes del débito.
+            cerrada = sesion.estado_sesion != "abierta"
+            puede_vencer = ahora >= sesion.fecha_inicio + timedelta(minutes=30)
+            if cerrada or (puede_vencer and not await _vigente(sesion, usuario)):
                 raise ErrorReglaNegocio(
                     "La sesión de juego está cerrada.", codigo="SESION_CERRADA", regla="RN-11"
                 )
