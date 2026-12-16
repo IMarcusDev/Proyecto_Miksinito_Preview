@@ -111,6 +111,11 @@ services:
     build: ./services/tragamonedas
     ports: ["8003:8003"]
 
+  juego-prueba:
+    image: python:3.12-slim
+    command: ["python", "/pruebas/servidor_juego.py"]
+    volumes: ["./tests/contrato/servidor_juego.py:/pruebas/servidor_juego.py:ro"]
+
   ms-ruleta:
     <<: *python
     build: ./services/ruleta
@@ -166,6 +171,11 @@ services:
   frontend:
     build: ./frontend
     ports: ["8080:8080"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoreo]
+    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
 
   caddy:
     image: caddy:2.8-alpine

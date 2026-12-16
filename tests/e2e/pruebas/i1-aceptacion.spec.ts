@@ -1,45 +1,12 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import {
-  codigoDeCorreo,
+  activarEIngresar,
   nuevoAspirante,
+  registrar,
   registrarComprasAnteriores,
-  type Aspirante,
+  sinDesbordeHorizontal,
 } from '../apoyo/stack'
-
-async function sinDesbordeHorizontal(pagina: Page): Promise<void> {
-  const desborde = await pagina.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(desborde).toBeLessThanOrEqual(0)
-}
-
-async function registrar(pagina: Page, a: Aspirante): Promise<void> {
-  await pagina.goto('/registro')
-  await pagina.getByLabel('Nombres', { exact: true }).fill(a.nombres)
-  await pagina.getByLabel('Apellidos', { exact: true }).fill(a.apellidos)
-  await pagina.getByLabel('Cédula de identidad', { exact: true }).fill(a.cedula)
-  await pagina.getByLabel('Fecha de nacimiento', { exact: true }).fill(a.fechaNacimiento)
-  await pagina.getByLabel('Correo electrónico', { exact: true }).fill(a.correo)
-  await pagina.getByLabel('Nombre de usuario', { exact: true }).fill(a.usuario)
-  await pagina.getByLabel('Contraseña', { exact: true }).fill(a.contrasena)
-  await pagina.getByLabel('Confirmar contraseña', { exact: true }).fill(a.contrasena)
-  await pagina.getByText('Acepto el tratamiento de mis datos personales').click()
-  await sinDesbordeHorizontal(pagina)
-  await pagina.getByRole('button', { name: 'Crear cuenta' }).click()
-}
-
-async function activarEIngresar(pagina: Page, a: Aspirante): Promise<void> {
-  await expect(pagina).toHaveURL(/\/verificacion/)
-  const codigo = await codigoDeCorreo(a.correo)
-  await pagina.getByLabel('Dígito 1 de 6', { exact: true }).fill(codigo)
-  await expect(pagina.getByRole('heading', { name: 'Cuenta activa' })).toBeVisible()
-  await expect(pagina.getByText('150')).toBeVisible()
-  await pagina.getByRole('button', { name: 'Iniciar sesión' }).click()
-  await pagina.getByLabel('Contraseña', { exact: true }).fill(a.contrasena)
-  await pagina.getByRole('button', { name: 'Ingresar' }).click()
-  await expect(pagina).toHaveURL(/\/lobby$/)
-}
 
 test.describe('Iteración 1: aceptación', () => {
   test('PA-01: aspirante de 20 años se registra, activa y recibe 150 promocionales', async ({
@@ -57,9 +24,15 @@ test.describe('Iteración 1: aceptación', () => {
   })
 
   test('PA-02: aspirante de 17 años rechazado con el motivo', async ({ page }) => {
-    await registrar(page, { ...nuevoAspirante(17), cedula: '1723456784', fechaNacimiento: '2009-08-15' })
+    await registrar(page, {
+      ...nuevoAspirante(17),
+      cedula: '1723456784',
+      fechaNacimiento: '2009-08-15',
+    })
 
-    await expect(page.getByText('Solo pueden registrarse personas de 18 años o más. (RN-01)')).toBeVisible()
+    await expect(
+      page.getByText('Solo pueden registrarse personas de 18 años o más. (RN-01)'),
+    ).toBeVisible()
     await expect(page).toHaveURL(/\/registro$/)
   })
 
@@ -99,7 +72,9 @@ test.describe('Iteración 1: aceptación', () => {
     const resumen = page.locator('.resumen')
     await expect(resumen).toContainText('Compra registrada')
     await expect(resumen).toContainText('USD 250,00')
-    await expect(resumen.locator('div').filter({ hasText: 'Saldo regular' })).toContainText('15.000')
+    await expect(resumen.locator('div').filter({ hasText: 'Saldo regular' })).toContainText(
+      '15.000',
+    )
 
     await page.getByRole('button', { name: 'Hacer otra compra' }).click()
     await confirmar.click()

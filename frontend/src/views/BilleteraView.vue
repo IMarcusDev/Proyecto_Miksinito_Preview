@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue'
 import AvisoBanner from '@/components/base/AvisoBanner.vue'
 import BarraProgreso from '@/components/base/BarraProgreso.vue'
 import BotonBase from '@/components/base/BotonBase.vue'
+import HistorialBilletera from '@/components/billetera/HistorialBilletera.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
 import { ErrorApi } from '@/services/http'
 import { listarPaquetes } from '@/services/billetera'
@@ -21,6 +22,7 @@ const comprando = ref(false)
 const error = ref<string | null>(null)
 const errorLimite = ref<string | null>(null)
 const comprobante = ref<Comprobante | null>(null)
+const ultimaCompra = ref<string | undefined>(undefined)
 
 const NOMBRES: Record<number, string> = {
   500: 'Básico',
@@ -55,6 +57,7 @@ async function confirmar(): Promise<void> {
   comprando.value = true
   try {
     comprobante.value = await billetera.comprar(seleccionado.value)
+    ultimaCompra.value = comprobante.value.id_transaccion
   } catch (fallo) {
     if (fallo instanceof ErrorApi && fallo.regla === 'RN-09') {
       errorLimite.value = fallo.mensaje
@@ -193,6 +196,7 @@ function seleccionarConTeclado(evento: KeyboardEvent, indice: number): void {
         </template>
       </aside>
     </div>
+    <HistorialBilletera :ultima-compra="ultimaCompra" class="bloque" />
   </LayoutJugador>
 </template>
 
