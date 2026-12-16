@@ -34,8 +34,15 @@ class Jugador(HttpUser):
             },
             catch_response=True,
         ) as respuesta:
-            if respuesta.status_code != 200 or respuesta.json().get("estado_partida") != "cerrada":
-                respuesta.failure(f"Tirada no completada (HTTP {respuesta.status_code})")
+            try:
+                cuerpo = respuesta.json()
+            except ValueError:
+                cuerpo = {}
+            if not isinstance(cuerpo, dict):
+                cuerpo = {}
+            if respuesta.status_code != 200 or cuerpo.get("estado_partida") != "cerrada":
+                motivo = cuerpo.get("codigo") or cuerpo.get("estado_partida") or "sin código"
+                respuesta.failure(f"Tirada no completada (HTTP {respuesta.status_code}, {motivo})")
         self.rondas += 1
         if self.rondas == PARTIDAS:
             raise StopUser()
