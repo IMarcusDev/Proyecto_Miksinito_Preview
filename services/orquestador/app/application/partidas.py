@@ -30,6 +30,7 @@ from app.infrastructure.modelos import (
 )
 
 _registro = logging.getLogger(__name__)
+type ConfiguracionPartida = tuple[ConfiguracionJuego, Juego, dict[str, int]]
 
 
 def _cerrar_sesion(sesion: SesionJuego, ahora: datetime, estado: str, duracion: timedelta) -> None:
@@ -103,13 +104,12 @@ async def cerrar_sesion(db: AsyncSession, usuario: UUID, id_sesion: UUID) -> Non
             _cerrar_sesion(sesion, ahora, estado, duracion)
 
 
-async def _juego_vigente(
-    db: AsyncSession, id_juego: UUID, ahora: datetime
-) -> tuple[ConfiguracionJuego, Juego]:
-    fila = (
+async def _juego_vigente(db: AsyncSession, id_juego: UUID, ahora: datetime) -> ConfiguracionPartida:
+    filas = (
         await db.execute(
-            select(ConfiguracionJuego, Juego)
+            select(ConfiguracionJuego, Juego, ReglaPago)
             .join(Juego)
+            .outerjoin(ReglaPago, ReglaPago.id_configuracion == ConfiguracionJuego.id_configuracion)
             .where(
                 Juego.id_juego == id_juego,
                 Juego.habilitado,
@@ -117,11 +117,14 @@ async def _juego_vigente(
                 ConfiguracionJuego.fecha_vigencia <= ahora,
             )
         )
-    ).one_or_none()
-    if fila is None:
+    ).all()
+    if not filas:
         raise ErrorNoEncontrado("El juego no está habilitado.", codigo="JUEGO_NO_DISPONIBLE")
-    config, juego = fila
-    return config, juego
+    config, juego, _ = filas[0]
+    pagos = {
+        regla.combinacion: int(regla.multiplicador) for _, _, regla in filas if regla is not None
+    }
+    return config, juego, pagos
 
 
 async def _serializar_apuesta_y_canje(db: AsyncSession, usuario: UUID) -> None:
@@ -158,6 +161,7 @@ async def registrar_apuesta(
     apuestas: list[juegos_http.LineaApuesta] | None = None,
 ) -> Partida:
     lineas = apuestas or [juegos_http.LineaApuesta(tipo="linea", seleccion="tirada", monto=monto)]
+    configuracion: ConfiguracionPartida | None = None
     async with db.begin():
         await _serializar_apuesta_y_canje(db, usuario)
         sesion = await _buscar_sesion(db, usuario, id_sesion)
@@ -172,7 +176,8 @@ async def registrar_apuesta(
                 raise ErrorReglaNegocio(
                     "La sesión de juego está cerrada.", codigo="SESION_CERRADA", regla="RN-11"
                 )
-            config, juego = await _juego_vigente(db, id_juego, ahora)
+            configuracion = await _juego_vigente(db, id_juego, ahora)
+            config, juego, pagos = configuracion
             if not config.apuesta_minima <= monto <= config.apuesta_maxima:
                 raise ErrorReglaNegocio(
                     f"Apuesta entre {config.apuesta_minima} y {config.apuesta_maxima} fichas.",
@@ -203,7 +208,7 @@ async def registrar_apuesta(
                     config.apuesta_minima,
                     config.apuesta_maxima,
                     config.version_config,
-                    await _pagos(db, config.id_configuracion),
+                    pagos,
                     apuestas,
                 )
             creada = await db.scalar(
@@ -247,10 +252,15 @@ async def registrar_apuesta(
                 (a.tipo_apuesta, a.seleccion, a.monto_apuesta) for a in guardadas
             ):
                 raise ErrorConflicto("La selección difiere de la partida original.")
-    return await procesar(db, id_partida, usuario)
+    return await procesar(db, id_partida, usuario, configuracion)
 
 
-async def procesar(db: AsyncSession, id_partida: UUID, usuario: UUID) -> Partida:
+async def procesar(
+    db: AsyncSession,
+    id_partida: UUID,
+    usuario: UUID,
+    configuracion: ConfiguracionPartida | None = None,
+) -> Partida:
     while True:
         async with db.begin():
             partida = (
@@ -270,7 +280,7 @@ async def procesar(db: AsyncSession, id_partida: UUID, usuario: UUID) -> Partida
                 if sesion is not None and await _vigente(sesion, usuario):
                     break
                 partida.fase_saga = "compensacion"
-            await _avanzar(db, partida, usuario)
+            await _avanzar(db, partida, usuario, configuracion)
             if partida.estado_partida != "en_curso" or partida.fase_saga == "esperar_accion":
                 break
     if partida.rechazo:
@@ -360,25 +370,31 @@ async def actuar_blackjack(
     return await procesar(db, id_partida, usuario)
 
 
-async def _avanzar(db: AsyncSession, partida: Partida, usuario: UUID) -> None:
+async def _avanzar(
+    db: AsyncSession,
+    partida: Partida,
+    usuario: UUID,
+    configuracion: ConfiguracionPartida | None = None,
+) -> None:
     pid, monto, ip = partida.id_partida, partida.monto_apostado, partida.ip_origen
     match partida.fase_saga:
-        case "debito":
-            try:
-                saldo = await juegos_http.movimiento(usuario, pid, "apuesta", monto, ip)
-            except ErrorReglaNegocio as error:
-                partida.rechazo = {
-                    "mensaje": error.mensaje,
-                    "codigo": error.codigo,
-                    "regla": error.regla,
-                }
-                _terminar(partida, "anulada")
-            else:
+        case "debito" | "sorteo":
+            if partida.fase_saga == "debito":
+                try:
+                    saldo = await juegos_http.movimiento(usuario, pid, "apuesta", monto, ip)
+                except ErrorReglaNegocio as error:
+                    partida.rechazo = {
+                        "mensaje": error.mensaje,
+                        "codigo": error.codigo,
+                        "regla": error.regla,
+                    }
+                    _terminar(partida, "anulada")
+                    return
                 partida.saldo_final = saldo.model_dump()
-                partida.fase_saga = "sorteo"
-        case "sorteo":
+            # La partida ya está guardada y la billetera confirma el débito por id_partida.
+            # Si se revierte esta transacción, el siguiente intento reutiliza ese débito.
             try:
-                resultado = await _resolver(db, partida)
+                resultado = await _resolver(db, partida, configuracion)
                 if isinstance(resultado, juegos_http.ResultadoBlackjack):
                     await juegos_http.auditar("apuesta", usuario, pid, ip, {"monto": monto})
                     _aplicar_mano(partida, resultado)
@@ -497,12 +513,17 @@ def _aplicar_mano(partida: Partida, resultado: juegos_http.ResultadoBlackjack) -
 
 
 async def _resolver(
-    db: AsyncSession, partida: Partida
+    db: AsyncSession,
+    partida: Partida,
+    configuracion: ConfiguracionPartida | None = None,
 ) -> juegos_http.ResultadoJuego | juegos_http.ResultadoBlackjack:
-    config, juego = await _configuracion(db, partida)
+    if configuracion is None:
+        config, juego = await _configuracion(db, partida)
+    else:
+        config, juego, _ = configuracion
     if juego.tipo_juego == "cartas":
         return await _blackjack(db, partida, config, juego)
-    pagos = await _pagos(db, config.id_configuracion)
+    pagos = configuracion[2] if configuracion else await _pagos(db, config.id_configuracion)
     if juego.tipo_juego == "mesa":
         filas = await consultar_apuestas(db, partida.id_partida)
         resultado = await juegos_http.resolver(
