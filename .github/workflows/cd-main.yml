@@ -53,6 +53,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      PUERTO_HTTP_PRUEBAS: "0"
+      PUERTO_HTTPS_PRUEBAS: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -4,7 +4,7 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 from dataclasses import replace
 
-from app.application.bitacora import FiltroEventos, PaginaEventos
+from app.application.bitacora import EventoPorEncadenar, FiltroEventos, PaginaEventos
 from app.application.seguridad import UsuarioAutenticado
 from app.domain.bitacora import HASH_GENESIS, EventoAuditoria
 
@@ -34,6 +34,10 @@ class RepositorioEnMemoria:
         evento = construir(anterior)
         self.eventos.append(evento)
         return evento
+
+    async def agregar_lote(self, eventos: list[EventoPorEncadenar]) -> None:
+        for tipo, construir in eventos:
+            await self.agregar(tipo, construir)
 
     async def consultar(
         self, filtro: FiltroEventos, desplazamiento: int, limite: int

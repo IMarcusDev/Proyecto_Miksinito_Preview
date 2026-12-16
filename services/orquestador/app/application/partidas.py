@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID, uuid4
@@ -377,32 +378,32 @@ async def _avanzar(db: AsyncSession, partida: Partida, usuario: UUID) -> None:
                 partida.fase_saga = "sorteo"
         case "sorteo":
             try:
-                await juegos_http.auditar("apuesta", usuario, pid, ip, {"monto": monto})
                 resultado = await _resolver(db, partida)
                 if isinstance(resultado, juegos_http.ResultadoBlackjack):
+                    await juegos_http.auditar("apuesta", usuario, pid, ip, {"monto": monto})
                     _aplicar_mano(partida, resultado)
                     return
                 serializado = json.dumps(resultado.resultado, ensure_ascii=False)
                 if len(serializado) > 200:
                     raise ErrorServicioExterno("El resultado supera el tamaño admitido.")
             except ErrorServicioExterno:
+                with suppress(ErrorServicioExterno):
+                    await juegos_http.auditar("apuesta", usuario, pid, ip, {"monto": monto})
                 partida.fase_saga = "compensacion"
             else:
                 partida.resultado = serializado
                 partida.monto_premio = resultado.premio
-                partida.fase_saga = "auditar_resultado"
-        case "auditar_resultado":
+                partida.fase_saga = "auditar_en_lote"
+        case "auditar_resultado" | "auditar_en_lote":
+            datos = {
+                "resultado": json.loads(partida.resultado or "[]"),
+                "premio": partida.monto_premio,
+            }
             try:
-                await juegos_http.auditar(
-                    "resultado_partida",
-                    usuario,
-                    pid,
-                    ip,
-                    {
-                        "resultado": json.loads(partida.resultado or "[]"),
-                        "premio": partida.monto_premio,
-                    },
-                )
+                if partida.fase_saga == "auditar_en_lote":
+                    await juegos_http.auditar_apuesta_y_resultado(usuario, pid, ip, monto, datos)
+                else:
+                    await juegos_http.auditar("resultado_partida", usuario, pid, ip, datos)
             except ErrorServicioExterno:
                 partida.fase_saga = "compensacion"
             else:

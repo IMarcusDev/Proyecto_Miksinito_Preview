@@ -62,6 +62,24 @@ async def test_sin_token_de_servicio_no_se_registran_eventos(
     assert [evento.tipo_evento for evento in repositorio.eventos] == ["intento_no_autorizado"]
 
 
+async def test_el_lote_valida_todos_los_eventos_antes_de_registrarlos(
+    cliente: httpx.AsyncClient, repositorio: RepositorioEnMemoria
+) -> None:
+    resultado = EVENTO | {"tipo_evento": "resultado_partida"}
+    respuesta = await cliente.post(
+        "/auditoria/eventos/lote",
+        json=[EVENTO, resultado | {"tipo_evento": "desconocido"}],
+        headers=INTERNO,
+    )
+    assert respuesta.status_code == 422
+    assert not repositorio.eventos
+    respuesta = await cliente.post(
+        "/auditoria/eventos/lote", json=[EVENTO, resultado], headers=INTERNO
+    )
+    assert respuesta.status_code == 204
+    assert repositorio.eventos[1].hash_anterior == repositorio.eventos[0].hash_evento
+
+
 async def test_ip_invalida_se_rechaza(cliente: httpx.AsyncClient) -> None:
     respuesta = await cliente.post(
         "/auditoria/eventos", json=EVENTO | {"ip_origen": "no-es-ip"}, headers=INTERNO

@@ -99,7 +99,7 @@ class PremioNoAplicado(ErrorServicioExterno):
     """La billetera confirmó que revirtió el crédito del premio."""
 
 
-async def _post(url: str, cuerpo: dict[str, Any]) -> httpx.Response:
+async def _post(url: str, cuerpo: dict[str, Any] | list[dict[str, Any]]) -> httpx.Response:
     try:
         return await obtener_cliente_http().post(url, json=cuerpo)
     except httpx.HTTPError as error:
@@ -246,6 +246,23 @@ async def auditar(
     await registrar_evento(evento, usuario, ip, {"id_partida": str(partida), **datos})
 
 
+async def auditar_apuesta_y_resultado(
+    usuario: UUID, partida: UUID, ip: str, monto: int, resultado: dict[str, Any]
+) -> None:
+    config = obtener_configuracion()
+    respuesta = await _post(
+        f"{config.url_ms_auditoria.rstrip('/')}/auditoria/eventos/lote",
+        [
+            _datos_evento("apuesta", usuario, ip, {"id_partida": str(partida), "monto": monto}),
+            _datos_evento(
+                "resultado_partida", usuario, ip, {"id_partida": str(partida), **resultado}
+            ),
+        ],
+    )
+    if not respuesta.is_success:
+        raise ErrorServicioExterno("La auditoría no está disponible.", regla="RN-20")
+
+
 async def registrar_evento(
     evento: str,
     usuario: UUID,
@@ -256,14 +273,24 @@ async def registrar_evento(
     config = obtener_configuracion()
     respuesta = await _post(
         f"{config.url_ms_auditoria.rstrip('/')}/auditoria/eventos",
-        {
-            "tipo_evento": evento,
-            "descripcion_evento": evento.replace("_", " ").capitalize(),
-            "id_usuario": str(usuario),
-            "ip_origen": ip,
-            "datos_nuevos": datos,
-            "datos_anteriores": anteriores,
-        },
+        _datos_evento(evento, usuario, ip, datos, anteriores),
     )
     if not respuesta.is_success:
         raise ErrorServicioExterno("La auditoría no está disponible.", regla="RN-20")
+
+
+def _datos_evento(
+    evento: str,
+    usuario: UUID,
+    ip: str,
+    datos: dict[str, Any],
+    anteriores: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "tipo_evento": evento,
+        "descripcion_evento": evento.replace("_", " ").capitalize(),
+        "id_usuario": str(usuario),
+        "ip_origen": ip,
+        "datos_nuevos": datos,
+        "datos_anteriores": anteriores,
+    }
