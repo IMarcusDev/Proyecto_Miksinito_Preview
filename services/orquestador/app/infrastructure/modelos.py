@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
@@ -125,6 +126,10 @@ class Partida(Base):
     )
     saldo_final: Mapped[dict[str, int] | None] = mapped_column(JSON)
     rechazo: Mapped[dict[str, str | None] | None] = mapped_column(JSON)
+    mano_privada: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    mano_publica: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    revision_mano: Mapped[int] = mapped_column(server_default=text("0"))
+    ultima_accion: Mapped[str | None] = mapped_column(String(12))
 
 
 class Apuesta(Base):
