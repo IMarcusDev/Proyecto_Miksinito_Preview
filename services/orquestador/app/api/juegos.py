@@ -17,13 +17,14 @@ from app.application import partidas
 from app.application.seguridad import UsuarioAutenticado
 from app.domain.errores import ErrorConflicto, ErrorNoEncontrado, ErrorReglaNegocio
 from app.infrastructure import consultas, juegos_http
-from app.infrastructure.bd import obtener_sesion
+from app.infrastructure.bd import obtener_sesion, obtener_sesion_apuesta
 from app.infrastructure.modelos import ConfiguracionJuego, Juego, Partida, ReglaPago
 
 router = APIRouter(prefix="/juegos", tags=["juegos"])
 Jugador = Annotated[UsuarioAutenticado, Depends(requiere_roles("jugador"))]
 Administrador = Annotated[UsuarioAutenticado, Depends(requiere_roles("administrador"))]
 Conexion = Annotated[AsyncSession, Depends(obtener_sesion)]
+ConexionApuesta = Annotated[AsyncSession, Depends(obtener_sesion_apuesta)]
 
 
 class PagoRespuesta(BaseModel):
@@ -162,7 +163,7 @@ async def actuar_blackjack(
 async def registrar_apuesta(
     datos: ApuestaEntrada,
     jugador: Jugador,
-    db: Conexion,
+    db: ConexionApuesta,
     solicitud: Request,
 ) -> ApuestaRespuesta:
     partida = await partidas.registrar_apuesta(

@@ -4,10 +4,10 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, func, select, text
+from sqlalchemy import Select, func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.application.bitacora import FiltroEventos, PaginaEventos
+from app.application.bitacora import EventoPorEncadenar, FiltroEventos, PaginaEventos
 from app.domain.bitacora import HASH_GENESIS, EventoAuditoria
 from app.domain.errores import ErrorValidacion
 from app.infrastructure.modelos import EventoAuditoriaModelo as Evento
@@ -60,37 +60,45 @@ class RepositorioBitacoraSql:
     async def agregar(
         self, tipo: str, construir: Callable[[str], EventoAuditoria]
     ) -> EventoAuditoria:
-        async with self._fabrica() as sesion, sesion.begin():
-            id_tipo = await sesion.scalar(
-                select(Tipo.id_tipo_evento).where(Tipo.nombre_evento == tipo)
+        return (await self._guardar([(tipo, construir)]))[0]
+
+    async def agregar_lote(self, eventos: list[EventoPorEncadenar]) -> None:
+        await self._guardar(eventos)
+
+    async def _guardar(self, eventos: list[EventoPorEncadenar]) -> list[EventoAuditoria]:
+        guardados = []
+        async with self._fabrica.begin() as sesion:
+            catalogo = await sesion.execute(
+                select(Tipo.nombre_evento, Tipo.id_tipo_evento).where(
+                    Tipo.nombre_evento.in_({tipo for tipo, _ in eventos})
+                )
             )
-            if id_tipo is None:
+            tipos = {fila[0]: fila[1] for fila in catalogo}
+            if any(tipo not in tipos for tipo, _ in eventos):
                 raise ErrorValidacion(
-                    f"El tipo de evento '{tipo}' no está sembrado en la base.",
+                    "El lote contiene un tipo de evento que no está sembrado.",
                     codigo="TIPO_EVENTO_DESCONOCIDO",
                 )
             await sesion.execute(
                 text("SELECT pg_advisory_xact_lock(:clave)"), {"clave": CLAVE_CANDADO_CADENA}
             )
-            ultimo = await sesion.scalar(
-                select(Evento.hash_evento).order_by(Evento.secuencia.desc()).limit(1)
-            )
-            evento = construir(ultimo or HASH_GENESIS)
-            sesion.add(
-                Evento(
-                    id_evento=evento.id_evento,
-                    id_tipo_evento=id_tipo,
-                    id_usuario=evento.id_usuario,
-                    fecha_evento=evento.fecha_evento,
-                    descripcion_evento=evento.descripcion_evento,
-                    datos_anteriores=evento.datos_anteriores,
-                    datos_nuevos=evento.datos_nuevos,
-                    ip_origen=evento.ip_origen,
-                    hash_anterior=evento.hash_anterior,
-                    hash_evento=evento.hash_evento,
+            hash_anterior = (
+                await sesion.scalar(
+                    select(Evento.hash_evento).order_by(Evento.secuencia.desc()).limit(1)
                 )
+                or HASH_GENESIS
             )
-        return evento
+            registros = []
+            for tipo, construir in eventos:
+                evento = construir(hash_anterior)
+                registro = vars(evento).copy()
+                registro.pop("tipo_evento")
+                registro["id_tipo_evento"] = tipos[tipo]
+                registros.append(registro)
+                guardados.append(evento)
+                hash_anterior = evento.hash_evento
+            await sesion.execute(insert(Evento).execution_options(dml_strategy="raw"), registros)
+        return guardados
 
     async def consultar(
         self, filtro: FiltroEventos, desplazamiento: int, limite: int | None

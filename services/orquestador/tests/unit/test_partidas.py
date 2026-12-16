@@ -174,7 +174,7 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     auditar = AsyncMock()
     resolver = AsyncMock(return_value=juegos_http.ResultadoJuego(resultado=["7"] * 3, premio=2500))
     monkeypatch.setattr(juegos_http, "movimiento", movimiento)
-    monkeypatch.setattr(juegos_http, "auditar", auditar)
+    monkeypatch.setattr(juegos_http, "auditar_apuesta_y_resultado", auditar)
     monkeypatch.setattr(juegos_http, "resolver", resolver)
     db.execute.return_value.one.return_value = (
         ConfiguracionJuego(apuesta_minima=10, apuesta_maxima=500, version_config=1),
@@ -185,7 +185,7 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     await partidas._avanzar(db, partida, usuario)
     assert partida.fase_saga == "sorteo"
     await partidas._avanzar(db, partida, usuario)
-    assert partida.fase_saga == "auditar_resultado"
+    assert partida.fase_saga == "auditar_en_lote"
     assert partida.resultado is not None
     await partidas._avanzar(db, partida, usuario)
     assert partida.fase_saga == "liquidacion"
@@ -197,7 +197,9 @@ async def test_cierra_con_premio_tras_persistir_resultado(
     assert partida.estado_partida == "cerrada"
     movimiento.assert_awaited_with(usuario, partida.id_partida, "premio", 2500, "127.0.0.1")
     resolver.assert_awaited_once_with("http://juego-prueba:8010", 50, 10, 500, 1, {"7-7-7": 50})
-    assert [args.args[0] for args in auditar.await_args_list] == ["apuesta", "resultado_partida"]
+    auditar.assert_awaited_once_with(
+        usuario, partida.id_partida, "127.0.0.1", 50, {"resultado": ["7"] * 3, "premio": 2500}
+    )
 
 
 async def test_cierra_una_partida_sin_premio_al_confirmar_su_auditoria(
@@ -250,22 +252,23 @@ async def test_fallo_de_juego_devuelve_apuesta(
     movimiento.assert_awaited_once_with(usuario, partida.id_partida, "devolucion", 50, "127.0.0.1")
 
 
-async def test_la_apuesta_se_compensa_antes_del_sorteo_si_falla_la_auditoria(
+async def test_la_apuesta_se_compensa_antes_de_pagar_si_falla_el_lote_de_auditoria(
     partida: Partida, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    partida.fase_saga = "sorteo"
-    resolver = AsyncMock()
-    monkeypatch.setattr(partidas, "_resolver", resolver)
+    partida.fase_saga = "auditar_en_lote"
+    partida.monto_premio = 2500
+    movimiento = AsyncMock()
+    monkeypatch.setattr(juegos_http, "movimiento", movimiento)
     monkeypatch.setattr(
-        juegos_http, "auditar", AsyncMock(side_effect=ErrorServicioExterno("falla"))
+        juegos_http,
+        "auditar_apuesta_y_resultado",
+        AsyncMock(side_effect=ErrorServicioExterno("falla")),
     )
 
     await partidas._avanzar(_bd(), partida, uuid4())
 
-    resolver.assert_not_awaited()
+    movimiento.assert_not_awaited()
     assert partida.fase_saga == "compensacion"
-    assert partida.resultado is None
-    assert partida.monto_premio == 0
 
 
 async def test_debito_rechazado_se_conserva(

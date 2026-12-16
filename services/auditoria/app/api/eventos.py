@@ -173,6 +173,14 @@ async def registrar_evento(cuerpo: RegistroEvento, registrar: Registrar) -> Even
     return EventoRespuesta.de(evento)
 
 
+@router.post("/eventos/lote", status_code=204, dependencies=[Depends(_solo_servicio)])
+async def registrar_lote(
+    eventos: Annotated[list[RegistroEvento], Field(min_length=1, max_length=8)],
+    registrar: Registrar,
+) -> None:
+    await registrar.ejecutar_lote([NuevoEvento(**evento.model_dump()) for evento in eventos])
+
+
 @router.get("/eventos", response_model=PaginaRespuesta, summary="consultarBitacora (auditor)")
 async def consultar_bitacora(
     auditor: Auditor,
