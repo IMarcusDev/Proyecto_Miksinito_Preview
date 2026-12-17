@@ -1,20 +1,9 @@
-# Prueba final (PR de test hacia main) y entrega continua (push a main).
-#   PR → regresión completa + build de todas las imágenes + escaneo Trivy.
-#   push → publicación en GHCR, tag y GitHub Release.
-#   ejecución manual → despliegue de la versión publicada al entorno "produccion".
+# Repositorio deprecado. La publicación y el despliegue se ejecutan en el repositorio nuevo.
 name: cd-main
 
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      etiqueta:
-        description: Versión publicada autorizada para despliegue
-        required: true
-        type: string
 
 concurrency:
   group: cd-main-${{ github.ref }}

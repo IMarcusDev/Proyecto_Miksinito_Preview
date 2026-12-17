@@ -1,0 +1,785 @@
+﻿iteracion;commit;persona;mensaje;accion;origen;ruta_destino;lineas_agregadas;lineas_eliminadas
+0;I0-M1;Marcos Escobar;chore(repo): inicializar el monorepo casino virtual;A;dc2f4a0;.editorconfig;19;0
+0;I0-M1;Marcos Escobar;chore(repo): inicializar el monorepo casino virtual;A;dc2f4a0;.gitattributes;7;0
+0;I0-M1;Marcos Escobar;chore(repo): inicializar el monorepo casino virtual;A;dc2f4a0;.gitignore;45;0
+0;I0-M1;Marcos Escobar;chore(repo): inicializar el monorepo casino virtual;A;dc2f4a0;README.md;77;0
+0;I0-M1;Marcos Escobar;chore(repo): inicializar el monorepo casino virtual;A;dc2f4a0;VERSION;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/.dockerignore;12;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/Dockerfile;29;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/README.md;24;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/api/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/api/dependencias.py;66;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/api/errores.py;100;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/api/proxy.py;131;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/api/salud.py;39;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/application/__init__.py;4;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/application/enrutamiento.py;78;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/application/salud.py;54;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/application/salud_agregada.py;51;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/application/seguridad.py;21;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/domain/__init__.py;4;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/domain/errores.py;60;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/configuracion.py;76;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/http.py;41;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/limite_tasa.py;56;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/observabilidad.py;108;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/proxy.py;139;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/infrastructure/seguridad.py;64;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/app/main.py;60;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/docker-entrypoint.sh;10;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/pyproject.toml;81;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/conftest.py;51;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/contract/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/integration/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_enrutamiento.py;61;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_errores.py;117;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_limite_tasa.py;51;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_observabilidad.py;80;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_proxy.py;206;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_salud.py;54;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_salud_agregada.py;105;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_seguridad.py;163;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;gateway/tests/unit/test_singletons.py;52;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/.dockerignore;12;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/Dockerfile;29;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/README.md;24;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/api/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/api/dependencias.py;66;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/api/errores.py;100;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/api/salud.py;39;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/application/__init__.py;4;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/application/salud.py;54;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/application/seguridad.py;21;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/domain/__init__.py;4;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/domain/errores.py;60;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/infrastructure/__init__.py;1;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/infrastructure/configuracion.py;39;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/infrastructure/http.py;41;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/infrastructure/observabilidad.py;108;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/infrastructure/seguridad.py;64;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/app/main.py;47;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/docker-entrypoint.sh;10;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/pyproject.toml;81;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/conftest.py;51;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/contract/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/integration/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/__init__.py;0;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/test_errores.py;117;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/test_observabilidad.py;80;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/test_salud.py;54;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/test_seguridad.py;163;0
+0;I0-M2;Marcos Escobar;feat(gateway): incorporar gateway y servicio simulado de identidad;A;dc2f4a0;mocks/identidad/tests/unit/test_singletons.py;52;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;.env.example;42;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;docker-compose.prod.yml;178;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;docker-compose.test.yml;173;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;docker-compose.yml;253;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/caddy/Caddyfile;31;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/grafana/provisioning/dashboards/tableros.yml;7;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/grafana/provisioning/datasources/prometheus.yml;8;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/grafana/tableros/operacion.json;72;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/postgres/bd_auditoria/init.sql;40;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/postgres/bd_juegos/init.sql;23;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/postgres/bd_usuarios/init.sql;23;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;infra/prometheus/prometheus.yml;22;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/desplegar_produccion.sh;27;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/esperar_salud.sh;18;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/generar_secretos.py;80;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/respaldo.sh;23;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/restaurar.sh;23;0
+0;I0-M3;Marcos Escobar;build(infra): incorporar stack, observabilidad y scripts operativos;A;dc2f4a0;scripts/revertir.sh;15;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;contracts/README.md;17;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;contracts/comun/error.schema.json;25;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;contracts/comun/salud.schema.json;18;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;pytest.ini;9;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/__init__.py;0;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/api/__init__.py;0;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/api/test_gateway_stack.py;117;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/carga/README.md;4;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/contrato/__init__.py;0;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/contrato/test_salud_servicios.py;45;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/.gitignore;4;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/package-lock.json;60;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/package.json;13;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/playwright.config.ts;34;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/pruebas/humo.spec.ts;46;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/e2e/tsconfig.json;11;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/entorno.py;68;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/infra/__init__.py;0;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/infra/test_aislamiento_bd.py;122;0
+0;I0-M4;Marcos Escobar;test(stack): incorporar los contratos y las pruebas transversales base;A;dc2f4a0;tests/requirements.txt;8;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;scripts/catalogo_ci.py;38;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;scripts/generar_servicio.py;164;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;scripts/servicios.toml;82;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/.dockerignore;12;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/Dockerfile;31;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/README.md;24;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/alembic.ini;37;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/api/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/api/dependencias.py;68;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/api/errores.py;100;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/api/salud.py;39;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/application/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/application/salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/application/seguridad.py;21;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/domain/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/domain/errores.py;60;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/bd.py;66;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/configuracion.py;44;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/http.py;41;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/modelos.py;7;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/observabilidad.py;108;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/infrastructure/seguridad.py;64;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/app/main.py;49;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/docker-entrypoint.sh;10;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/migrations/env.py;59;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/migrations/script.py.mako;25;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/migrations/versions/.gitkeep;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/pyproject.toml;84;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/conftest.py;51;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/contract/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/integration/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/integration/test_bd_real.py;34;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/test_errores.py;117;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/test_observabilidad.py;80;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/test_salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/test_seguridad.py;163;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/auditoria/tests/unit/test_singletons.py;85;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/.dockerignore;12;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/Dockerfile;31;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/README.md;24;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/alembic.ini;37;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/api/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/api/dependencias.py;68;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/api/errores.py;100;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/api/salud.py;39;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/application/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/application/salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/application/seguridad.py;21;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/domain/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/domain/errores.py;60;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/bd.py;66;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/configuracion.py;44;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/http.py;41;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/modelos.py;7;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/observabilidad.py;108;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/infrastructure/seguridad.py;64;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/app/main.py;49;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/docker-entrypoint.sh;10;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/migrations/env.py;59;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/migrations/script.py.mako;25;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/migrations/versions/.gitkeep;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/pyproject.toml;84;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/conftest.py;51;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/contract/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/integration/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/integration/test_bd_real.py;34;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/test_errores.py;117;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/test_observabilidad.py;80;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/test_salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/test_seguridad.py;163;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/orquestador/tests/unit/test_singletons.py;85;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/.dockerignore;12;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/Dockerfile;31;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/README.md;24;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/alembic.ini;37;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/api/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/api/dependencias.py;68;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/api/errores.py;100;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/api/salud.py;39;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/application/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/application/salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/application/seguridad.py;21;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/domain/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/domain/errores.py;60;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/bd.py;66;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/configuracion.py;44;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/http.py;41;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/modelos.py;7;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/observabilidad.py;108;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/infrastructure/seguridad.py;64;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/app/main.py;49;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/docker-entrypoint.sh;10;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/migrations/env.py;59;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/migrations/script.py.mako;25;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/migrations/versions/.gitkeep;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/pyproject.toml;84;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/conftest.py;51;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/contract/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/integration/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/integration/test_bd_real.py;34;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/test_errores.py;117;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/test_observabilidad.py;80;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/test_salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/test_seguridad.py;163;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;services/usuarios/tests/unit/test_singletons.py;85;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/.dockerignore;12;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/Dockerfile;33;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/README.md;24;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/alembic.ini;37;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/api/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/api/dependencias.py;74;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/api/errores.py;100;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/api/salud.py;39;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/application/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/application/salud.py;54;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/application/seguridad.py;21;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/domain/__init__.py;4;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/domain/errores.py;60;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/__init__.py;1;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/bd.py;66;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/configuracion.py;46;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/http.py;41;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/modelos.py;7;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/observabilidad.py;108;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/infrastructure/seguridad.py;64;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/app/main.py;55;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/docker-entrypoint.sh;10;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/migrations/env.py;59;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/migrations/script.py.mako;25;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/migrations/versions/.gitkeep;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/pyproject.toml;86;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/conftest.py;51;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/contract/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/contract/test_contratos_comunes.py;32;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/integration/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/integration/test_bd_real.py;34;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/__init__.py;0;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/test_errores.py;117;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/test_observabilidad.py;80;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/test_salud.py;59;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/test_seguridad.py;163;0
+0;I0-M5;Marcos Escobar;build(servicios): incorporar plantilla y bases de usuarios, orquestacion y auditoria;A;dc2f4a0;templates/microservicio/tests/unit/test_singletons.py;95;0
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/CU_SistemaGeneral.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DCL_SistemaGeneral.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DCL_vista1_usuarios_billetera.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DCL_vista2_juegos_auditoria.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DCP_SistemaGeneral.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DE_SistemaGeneral.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/diagramas/DOE_SistemaGeneral.png;-;-
+0;I0-T1;Mateo Sosa;docs(diseno): incorporar requisitos y diagramas del proyecto;A;dc2f4a0;docs/requisitos/definicion_proyecto_y_requisitos.md;2188;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/.dockerignore;12;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/Dockerfile;29;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/README.md;24;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/api/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/api/dependencias.py;66;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/api/errores.py;100;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/api/salud.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/application/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/application/salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/application/seguridad.py;21;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/domain/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/domain/errores.py;60;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/infrastructure/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/infrastructure/configuracion.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/infrastructure/http.py;41;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/infrastructure/observabilidad.py;108;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/infrastructure/seguridad.py;64;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/app/main.py;47;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/docker-entrypoint.sh;10;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/pyproject.toml;81;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/conftest.py;51;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/contract/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/contract/test_contratos_comunes.py;32;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/integration/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/test_errores.py;117;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/test_observabilidad.py;80;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/test_salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/test_seguridad.py;163;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/blackjack/tests/unit/test_singletons.py;52;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/.dockerignore;12;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/Dockerfile;31;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/README.md;24;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/alembic.ini;37;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/api/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/api/dependencias.py;68;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/api/errores.py;100;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/api/salud.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/application/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/application/salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/application/seguridad.py;21;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/domain/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/domain/errores.py;60;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/bd.py;66;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/configuracion.py;44;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/http.py;41;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/modelos.py;7;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/observabilidad.py;108;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/infrastructure/seguridad.py;64;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/app/main.py;49;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/docker-entrypoint.sh;10;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/migrations/env.py;59;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/migrations/script.py.mako;25;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/migrations/versions/.gitkeep;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/pyproject.toml;84;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/conftest.py;51;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/contract/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/contract/test_contratos_comunes.py;32;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/integration/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/integration/test_bd_real.py;34;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/test_errores.py;117;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/test_observabilidad.py;80;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/test_salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/test_seguridad.py;163;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/estadisticas/tests/unit/test_singletons.py;85;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/.dockerignore;12;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/Dockerfile;29;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/README.md;24;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/api/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/api/dependencias.py;66;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/api/errores.py;100;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/api/salud.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/application/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/application/salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/application/seguridad.py;21;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/domain/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/domain/errores.py;60;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/infrastructure/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/infrastructure/configuracion.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/infrastructure/http.py;41;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/infrastructure/observabilidad.py;108;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/infrastructure/seguridad.py;64;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/app/main.py;47;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/docker-entrypoint.sh;10;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/pyproject.toml;81;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/conftest.py;51;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/contract/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/contract/test_contratos_comunes.py;32;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/integration/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/test_errores.py;117;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/test_observabilidad.py;80;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/test_salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/test_seguridad.py;163;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/ruleta/tests/unit/test_singletons.py;52;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/.dockerignore;12;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/Dockerfile;29;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/README.md;24;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/api/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/api/dependencias.py;66;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/api/errores.py;100;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/api/salud.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/application/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/application/salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/application/seguridad.py;21;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/domain/__init__.py;4;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/domain/errores.py;60;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/infrastructure/__init__.py;1;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/infrastructure/configuracion.py;39;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/infrastructure/http.py;41;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/infrastructure/observabilidad.py;108;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/infrastructure/seguridad.py;64;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/app/main.py;47;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/docker-entrypoint.sh;10;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/pyproject.toml;81;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/conftest.py;51;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/contract/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/contract/test_contratos_comunes.py;32;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/integration/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/__init__.py;0;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/test_errores.py;117;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/test_observabilidad.py;80;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/test_salud.py;54;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/test_seguridad.py;163;0
+0;I0-T2;Mateo Sosa;build(motores): incorporar las bases de juegos y estadisticas;A;dc2f4a0;services/tragamonedas/tests/unit/test_singletons.py;52;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/.dockerignore;6;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/.gitignore;40;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/.prettierrc.json;6;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/Dockerfile;15;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/README.md;30;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/env.d.ts;1;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/eslint.config.ts;38;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/index.html;18;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/nginx.conf;25;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/package-lock.json;5416;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/package.json;53;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/public/favicon.svg;15;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/App.vue;5;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/assets/estilos/base.css;89;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/assets/estilos/tokens.css;73;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/__tests__/componentes-base.spec.ts;76;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/base/AvisoBanner.vue;68;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/base/BotonBase.vue;153;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/base/InsigniaEstado.vue;49;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/estado/FilaServicio.vue;139;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/layout/LayoutPublico.vue;111;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/layout/PaginaAviso.vue;49;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/marca/FichaCasino.vue;98;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/components/marca/MarcaCasino.vue;47;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/composables/__tests__/useSondeo.spec.ts;86;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/composables/useSondeo.ts;69;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/constants/servicios.ts;97;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/main.ts;17;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/__tests__/guardias.spec.ts;74;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/__tests__/router.spec.ts;27;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/guardias.ts;59;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/index.ts;50;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/meta.d.ts;18;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/router/nombres.ts;16;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/services/__tests__/http.spec.ts;107;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/services/http.ts;101;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/services/salud.ts;14;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/stores/__tests__/sesion.spec.ts;49;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/stores/sesion.ts;31;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/types/api.ts;25;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/types/sesion.ts;19;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/utils/formato.ts;22;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/views/AccesoDenegadoView.vue;12;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/views/EstadoSistemaView.vue;201;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/views/NoEncontradaView.vue;12;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/src/views/__tests__/vistas.spec.ts;108;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/tsconfig.app.json;18;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/tsconfig.json;14;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/tsconfig.node.json;28;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/tsconfig.vitest.json;19;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/vite.config.ts;26;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/vitest.config.ts;27;0
+0;I0-T3;Mateo Sosa;feat(frontend): incorporar la aplicacion Vue y el estado del sistema;A;dc2f4a0;frontend/vitest.setup.ts;8;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.github/workflows/_frontend.yml;54;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.github/workflows/_python.yml;73;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.github/workflows/cd-main.yml;211;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.github/workflows/ci-dev.yml;139;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.github/workflows/ci-test.yml;192;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;.pre-commit-config.yaml;76;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;Makefile;76;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;cliff.toml;28;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;commitlint.config.mjs;15;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;ruff.toml;16;0
+0;I0-T4;Mateo Sosa;ci: incorporar workflows y controles de calidad;A;dc2f4a0;scripts/precommit_mypy.py;29;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;CLAUDE.md;88;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;CONTRIBUTING.md;57;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/actas/iteracion-0.md;71;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/adr/ADR-001-fastapi.md;35;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/adr/ADR-002-api-gateway.md;46;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/adr/ADR-003-tres-bases-postgresql.md;45;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/adr/ADR-004-ramas-y-cicd.md;40;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/adr/ADR-005-singleton-pool-conexiones.md;40;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/devops/configuracion_github.md;85;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/devops/postmortem.md;43;0
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/A01_Estadísticas.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/A02_Usuarios.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/A03_Configuración_de_juegos.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/A04_Auditoría.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J01_Inicio_de_sesión.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J02_Registro.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J02b_Verificación_de_cuenta.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J03_Lobby.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J04_Billetera_-_Comprar_fichas.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J04b_Billetera_-_Canjear_fichas.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J05_Juego_responsable.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J06_Tragamonedas.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J07_Ruleta.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J08_Blackjack.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/prototipo/J09_Límite_alcanzado.png;-;-
+0;I0-T5;Mateo Sosa;docs: incorporar guias, prototipos del proyecto y acta de fundaciones;A;dc2f4a0;docs/pruebas/matriz_trazabilidad.md;31;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/application/acceso.py;285;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/application/billetera.py;207;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/application/cuentas.py;451;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/application/puertos.py;240;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/domain/activacion.py;48;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/domain/billetera.py;79;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/domain/cuenta.py;79;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/domain/identidad.py;66;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/tests/unit/test_casos_de_uso.py;512;0
+1;I1-M1;Marcos Escobar;feat(usuarios): implementar el dominio y los casos de uso de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/tests/unit/test_dominio.py;218;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/api/billetera.py;151;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/api/composicion.py;112;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/api/cuentas.py;251;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/infrastructure/adaptadores.py;213;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/infrastructure/configuracion.py;25;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/infrastructure/modelos.py;166;2
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/infrastructure/repositorios.py;360;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/app/main.py;43;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;D;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/migrations/versions/.gitkeep;0;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/migrations/versions/20261120_0001_modelo_usuarios.py;277;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/migrations/versions/20261120_0002_cuentas_de_prueba.py;106;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/pyproject.toml;7;2
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/tests/dobles.py;303;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/tests/unit/test_adaptadores.py;227;0
+1;I1-M2;Marcos Escobar;feat(usuarios): incorporar la API, persistencia y migraciones de cuentas;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/usuarios/tests/unit/test_api_usuarios.py;262;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;.env.example;14;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;docker-compose.prod.yml;8;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;docker-compose.test.yml;9;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;docker-compose.yml;8;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;gateway/app/application/enrutamiento.py;9;3
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;gateway/app/infrastructure/configuracion.py;2;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;gateway/app/infrastructure/proxy.py;1;1
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;gateway/tests/unit/test_enrutamiento.py;26;2
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/README.md;18;18
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;A;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/app/api/verificaciones.py;31;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;A;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/app/domain/registro_civil.py;50;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/app/infrastructure/configuracion.py;3;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/app/main.py;2;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;A;6b955737ac02123cc3098ee4c0f549b8f1829527;mocks/identidad/tests/unit/test_registro_civil.py;57;0
+1;I1-M3;Marcos Escobar;feat(gateway): integrar identidad simulada, rutas y configuracion del stack;M;6b955737ac02123cc3098ee4c0f549b8f1829527;scripts/generar_secretos.py;43;6
+1;I1-M4;Marcos Escobar;test(api): verificar registro, activacion, acceso y compra;A;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/api/test_i1_flujos.py;305;0
+1;I1-M4;Marcos Escobar;test(api): verificar registro, activacion, acceso y compra;A;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/api/utilidades_i1.py;93;0
+1;I1-M4;Marcos Escobar;test(api): verificar registro, activacion, acceso y compra;M;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/requirements.txt;1;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;contracts/auditoria/registrar_evento.schema.json;17;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/api/eventos.py;166;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/application/bitacora.py;157;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/domain/bitacora.py;119;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/domain/catalogo.py;53;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/infrastructure/modelos.py;33;2
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/infrastructure/repositorio.py;103;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/app/main.py;2;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;D;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/migrations/versions/.gitkeep;0;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/migrations/versions/20261120_0001_bitacora.py;110;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/pyproject.toml;1;1
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;M;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/tests/contract/test_contratos_comunes.py;13;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/tests/dobles.py;55;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/tests/integration/test_bitacora_real.py;95;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/tests/unit/test_api_eventos.py;127;0
+1;I1-T1;Mateo Sosa;feat(auditoria): incorporar bitacora encadenada y su contrato;A;6b955737ac02123cc3098ee4c0f549b8f1829527;services/auditoria/tests/unit/test_bitacora.py;166;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/__tests__/formularios.spec.ts;138;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/base/BarraProgreso.vue;73;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/base/CampoTexto.vue;140;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/base/CasillaVerificacion.vue;77;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/base/EntradaCodigo.vue;131;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/layout/LayoutAutenticacion.vue;153;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/layout/LayoutJugador.vue;299;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/lobby/TarjetaJuego.vue;170;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/components/marca/IlustracionMesa.vue;113;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/BilleteraView.vue;346;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/InicioSesionView.vue;192;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/LobbyView.vue;250;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/PanelRolView.vue;77;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/RegistroView.vue;229;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/VerificacionView.vue;234;0
+1;I1-T2;Mateo Sosa;feat(frontend): incorporar componentes y pantallas de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/views/__tests__/vistas-i1.spec.ts;375;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/App.vue;24;1
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/composables/useRenovacionPorActividad.ts;45;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/main.ts;2;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/router/__tests__/router.spec.ts;39;9
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/router/index.ts;52;3
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/router/nombres.ts;5;3
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/services/billetera.ts;16;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/services/http.ts;19;6
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/services/usuarios.ts;43;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/stores/__tests__/sesion.spec.ts;150;13
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/stores/billetera.ts;37;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/stores/sesion.ts;96;6
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/types/usuarios.ts;72;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;A;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/utils/errores.ts;27;0
+1;I1-T3;Mateo Sosa;feat(frontend): conectar sesion, rutas y servicios de cuentas y billetera;M;6b955737ac02123cc3098ee4c0f549b8f1829527;frontend/src/utils/formato.ts;26;0
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;.github/workflows/ci-test.yml;12;2
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;CLAUDE.md;13;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;README.md;4;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;VERSION;1;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;A;6b955737ac02123cc3098ee4c0f549b8f1829527;docs/actas/iteracion-1.md;86;0
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;A;6b955737ac02123cc3098ee4c0f549b8f1829527;docs/adr/ADR-006-cifrado-de-datos-personales.md;46;0
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;docs/pruebas/matriz_trazabilidad.md;17;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;A;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/e2e/apoyo/stack.ts;112;0
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/e2e/package-lock.json;193;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/e2e/package.json;4;1
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;M;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/e2e/pruebas/humo.spec.ts;3;2
+1;I1-T4;Mateo Sosa;test(e2e): incorporar la aceptacion y documentar la iteracion 1;A;6b955737ac02123cc3098ee4c0f549b8f1829527;tests/e2e/pruebas/i1-aceptacion.spec.ts;118;0
+2;I2-M1;Marcos Escobar;feat(orquestador): incorporar catalogo y persistencia de partidas;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/infrastructure/consultas.py;35;0
+2;I2-M1;Marcos Escobar;feat(orquestador): incorporar catalogo y persistencia de partidas;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/infrastructure/modelos.py;136;1
+2;I2-M1;Marcos Escobar;feat(orquestador): incorporar catalogo y persistencia de partidas;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/migrations/versions/20261215_0001_catalogo_y_partidas.py;264;0
+2;I2-M1;Marcos Escobar;feat(orquestador): incorporar catalogo y persistencia de partidas;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/migrations/versions/20261215_0002_saga.py;57;0
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/api/juegos.py;174;0
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/application/partidas.py;333;0
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/infrastructure/configuracion.py;5;2
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/infrastructure/juegos_http.py;117;0
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/app/main.py;14;4
+2;I2-M2;Marcos Escobar;feat(orquestador): incorporar saga de apuestas y acceso a motores;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/orquestador/tests/unit/test_partidas.py;162;0
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;M;4628cbbd85a83653d43d940251ecfd5c9e991241;.github/workflows/cd-main.yml;38;1
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;M;4628cbbd85a83653d43d940251ecfd5c9e991241;.github/workflows/ci-test.yml;2;2
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;M;4628cbbd85a83653d43d940251ecfd5c9e991241;docker-compose.test.yml;10;0
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;M;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/carga/README.md;10;2
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;A;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/carga/locustfile.py;46;0
+2;I2-M3;Marcos Escobar;test(carga): incorporar CP-R01 y su ejecucion en CI;A;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/carga/preparar.py;48;0
+2;I2-M4;Marcos Escobar;test(api): verificar compensacion, concurrencia y resultado de apuestas;A;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/api/test_i2_apuestas.py;212;0
+2;I2-M4;Marcos Escobar;test(api): verificar compensacion, concurrencia y resultado de apuestas;M;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/api/utilidades_i1.py;9;3
+2;I2-M4;Marcos Escobar;test(api): verificar compensacion, concurrencia y resultado de apuestas;A;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/contrato/servidor_juego.py;24;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/app/api/movimientos_juego.py;40;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/app/application/movimientos_juego.py;168;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/app/application/puertos.py;10;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/app/infrastructure/repositorios.py;68;16
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/app/main.py;2;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/migrations/versions/20261215_0003_idempotencia_partida.py;21;0
+2;I2-T1;Mateo Sosa;feat(billetera): incorporar movimientos de juego y premios mixtos;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/usuarios/tests/unit/test_premio_mixto.py;21;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;contracts/juego/resolver_apuesta.schema.json;42;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;contracts/juego/resultado_apuesta.schema.json;32;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;docs/adr/ADR-007-probabilidades-tragamonedas.md;22;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;docs/adr/ADR-008-premios-de-apuestas-mixtas.md;9;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/tragamonedas/app/api/juego.py;37;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/tragamonedas/app/domain/rodillos.py;21;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;M;4628cbbd85a83653d43d940251ecfd5c9e991241;services/tragamonedas/app/main.py;2;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/tragamonedas/tests/contract/test_ijuego.py;38;0
+2;I2-T2;Mateo Sosa;feat(tragamonedas): incorporar motor, contratos y reglas de premios;A;4628cbbd85a83653d43d940251ecfd5c9e991241;services/tragamonedas/tests/unit/test_rodillos.py;23;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;A;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/components/billetera/HistorialBilletera.vue;161;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/components/lobby/TarjetaJuego.vue;5;1
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/router/index.ts;6;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/router/nombres.ts;1;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/services/billetera.ts;5;1
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;A;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/services/juegos.ts;48;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/types/usuarios.ts;17;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/views/BilleteraView.vue;4;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/views/LobbyView.vue;14;4
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;A;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/views/TragamonedasView.vue;358;0
+2;I2-T3;Mateo Sosa;feat(frontend): incorporar tragamonedas e historial de billetera;M;4628cbbd85a83653d43d940251ecfd5c9e991241;frontend/src/views/__tests__/vistas-i1.spec.ts;41;0
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;M;4628cbbd85a83653d43d940251ecfd5c9e991241;CLAUDE.md;7;2
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;M;4628cbbd85a83653d43d940251ecfd5c9e991241;VERSION;1;1
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;A;4628cbbd85a83653d43d940251ecfd5c9e991241;docs/actas/iteracion-2.md;33;0
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;M;4628cbbd85a83653d43d940251ecfd5c9e991241;docs/pruebas/matriz_trazabilidad.md;11;1
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;M;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/e2e/apoyo/stack.ts;113;4
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;M;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/e2e/pruebas/i1-aceptacion.spec.ts;16;41
+2;I2-T4;Mateo Sosa;test(e2e): verificar tragamonedas y documentar la iteracion 2;A;4628cbbd85a83653d43d940251ecfd5c9e991241;tests/e2e/pruebas/i2-aceptacion.spec.ts;60;0
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;contracts/juego/resolver_apuesta.schema.json;28;1
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;contracts/juego/resultado_apuesta.schema.json;36;17
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/app/api/juegos.py;70;3
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/app/application/partidas.py;237;14
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/app/infrastructure/juegos_http.py;100;2
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/app/infrastructure/modelos.py;5;0
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/migrations/versions/20261216_0003_ruleta.py;14;0
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/migrations/versions/20261216_0004_blackjack.py;21;0
+3;I3-M1;Marcos Escobar;feat(orquestador): integrar sesiones y resultados de ruleta y blackjack;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/orquestador/tests/unit/test_partidas.py;146;2
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/ruleta/app/api/juego.py;65;0
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/ruleta/app/domain/rueda.py;27;0
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/ruleta/app/main.py;2;0
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/ruleta/tests/unit/test_ruleta.py;71;0
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;tests/api/test_i3_ruleta.py;57;0
+3;I3-M2;Marcos Escobar;feat(ruleta): incorporar el motor europeo y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;tests/e2e/pruebas/i3-ruleta.spec.ts;19;0
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;.github/workflows/ci-test.yml;1;1
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;CLAUDE.md;2;2
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;VERSION;1;1
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;commitlint.config.mjs;8;0
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;docs/actas/iteracion-3.md;32;0
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;docs/adr/ADR-009-reglas-y-estado-de-blackjack.md;9;0
+3;I3-M3;Marcos Escobar;ci: incorporar comprobaciones y documentar el cierre de la iteracion 3;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;docs/pruebas/matriz_trazabilidad.md;9;1
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/blackjack/app/api/juego.py;106;0
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/blackjack/app/domain/cartas.py;25;0
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/blackjack/app/main.py;2;0
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;services/blackjack/tests/unit/test_manos.py;93;0
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;tests/api/test_i3_blackjack.py;63;0
+3;I3-T1;Mateo Sosa;feat(blackjack): incorporar el motor y sus pruebas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;tests/e2e/pruebas/i3-blackjack.spec.ts;21;0
+3;I3-T2;Mateo Sosa;feat(frontend): incorporar las vistas de ruleta y blackjack;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/views/BlackjackView.vue;261;0
+3;I3-T2;Mateo Sosa;feat(frontend): incorporar las vistas de ruleta y blackjack;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/views/RuletaView.vue;283;0
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/components/lobby/TarjetaJuego.vue;1;3
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/router/index.ts;12;0
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/router/nombres.ts;2;0
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/services/juegos.ts;40;1
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;M;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/views/LobbyView.vue;0;1
+3;I3-T3;Mateo Sosa;feat(frontend): habilitar rutas, servicios y pruebas de las mesas;A;c711c6fff7df91bc4ad7bcab14399a3927e6096a;frontend/src/views/__tests__/vistas-i3.spec.ts;169;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/api/administracion.py;186;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/api/composicion.py;4;4
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/api/dependencias.py;1;1
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/api/juego_responsable.py;150;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/api/movimientos_juego.py;33;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/application/billetera.py;100;4
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/application/movimientos_juego.py;17;12
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/application/puertos.py;29;3
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/infrastructure/adaptadores.py;1;1
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/infrastructure/http.py;1;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/infrastructure/modelos.py;1;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/infrastructure/repositorios.py;113;31
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/app/main.py;7;3
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/migrations/versions/20261216_0004_revocacion.py;15;0
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/tests/dobles.py;36;2
+4;I4-M1;Marcos Escobar;feat(usuarios): incorporar canje, controles de juego y gestion de cuentas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/usuarios/tests/unit/test_casos_de_uso.py;27;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/api/dependencias.py;1;1
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/api/estadisticas.py;54;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/api/juegos.py;135;16
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/application/partidas.py;158;69
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/infrastructure/bd.py;9;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/infrastructure/http.py;1;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/infrastructure/juegos_http.py;90;9
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/infrastructure/modelos.py;1;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/app/main.py;2;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/migrations/versions/20261216_0005_aviso_sesion.py;18;0
+4;I4-M2;Marcos Escobar;feat(orquestador): incorporar gestion de juegos y optimizar apuestas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/orquestador/tests/unit/test_partidas.py;188;10
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/components/billetera/AvisoLimiteApuesta.vue;31;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/components/layout/LayoutJugador.vue;3;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/services/billetera.ts;16;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/services/juegoResponsable.ts;35;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/BilleteraView.vue;5;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/BlackjackView.vue;7;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/CanjeView.vue;79;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/JuegoResponsableView.vue;167;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/LimiteAlcanzadoView.vue;23;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/RuletaView.vue;4;0
+4;I4-M3;Marcos Escobar;feat(frontend): incorporar canje, limites y juego responsable;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/TragamonedasView.vue;4;7
+4;I4-M4;Marcos Escobar;test(carga): estabilizar CP-R01 y el stack HTTPS en CI;M;cb120043ce840ccc3f06c779492a153b5ba9940a;.github/workflows/ci-test.yml;1;1
+4;I4-M4;Marcos Escobar;test(carga): estabilizar CP-R01 y el stack HTTPS en CI;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/api/test_i2_apuestas.py;40;3
+4;I4-M4;Marcos Escobar;test(carga): estabilizar CP-R01 y el stack HTTPS en CI;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/api/test_i3_blackjack.py;7;0
+4;I4-M4;Marcos Escobar;test(carga): estabilizar CP-R01 y el stack HTTPS en CI;A;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/api/test_i4_juego_responsable.py;52;0
+4;I4-M4;Marcos Escobar;test(carga): estabilizar CP-R01 y el stack HTTPS en CI;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/carga/locustfile.py;28;3
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/api/dependencias.py;1;1
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/api/eventos.py;138;10
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/application/bitacora.py;14;2
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/application/reportes.py;96;0
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/domain/catalogo.py;1;0
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/app/infrastructure/repositorio.py;56;27
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/migrations/versions/20261216_0002_reportes.py;26;0
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/tests/dobles.py;8;2
+4;I4-T1;Mateo Sosa;feat(auditoria): incorporar consultas, reportes y nueva migracion;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/auditoria/tests/unit/test_api_eventos.py;20;2
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/api/dependencias.py;1;1
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/api/proxy.py;30;5
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/application/seguridad.py;1;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/infrastructure/http.py;1;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/infrastructure/proxy.py;1;1
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/app/infrastructure/seguridad.py;3;1
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;gateway/tests/unit/test_seguridad.py;4;1
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/estadisticas/app/api/resumen.py;101;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/estadisticas/app/infrastructure/configuracion.py;2;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;services/estadisticas/app/main.py;2;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;A;cb120043ce840ccc3f06c779492a153b5ba9940a;services/estadisticas/migrations/versions/20261216_0001_resumen.py;22;0
+4;I4-T2;Mateo Sosa;feat(estadisticas): incorporar resumen y autorizacion en gateway;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/api/test_gateway_stack.py;2;1
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/components/layout/LayoutGestion.vue;44;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/router/index.ts;34;5
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/router/nombres.ts;5;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/services/auditoria.ts;65;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/services/gestion.ts;74;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/AdminJuegosView.vue;91;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/AdminUsuariosView.vue;142;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/AuditoriaView.vue;214;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/EstadisticasView.vue;121;0
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;D;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/PanelRolView.vue;0;77
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;M;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/__tests__/vistas-i1.spec.ts;7;7
+4;I4-T3;Mateo Sosa;feat(frontend): incorporar paneles de gestion y conectar las rutas;A;cb120043ce840ccc3f06c779492a153b5ba9940a;frontend/src/views/__tests__/vistas-i4.spec.ts;327;0
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;M;cb120043ce840ccc3f06c779492a153b5ba9940a;CLAUDE.md;2;2
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;M;cb120043ce840ccc3f06c779492a153b5ba9940a;VERSION;1;1
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;A;cb120043ce840ccc3f06c779492a153b5ba9940a;docs/actas/iteracion-4.md;37;0
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;A;cb120043ce840ccc3f06c779492a153b5ba9940a;docs/adr/ADR-010-limite-diario-de-fichas-regulares.md;7;0
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;M;cb120043ce840ccc3f06c779492a153b5ba9940a;docs/pruebas/matriz_trazabilidad.md;9;5
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;A;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/api/test_i4_gestion.py;122;0
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/e2e/apoyo/stack.ts;24;1
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;M;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/e2e/playwright.config.ts;5;0
+4;I4-T4;Mateo Sosa;test(e2e): verificar gestion por rol y documentar la iteracion 4;A;cb120043ce840ccc3f06c779492a153b5ba9940a;tests/e2e/pruebas/i4-aceptacion.spec.ts;84;0

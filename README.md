@@ -1,5 +1,7 @@
 # Casino Virtual (ELKSINITO)
 
+Este repositorio conserva las fuentes históricas. Para continuar en el repositorio nuevo, usa la [guía de migración](docs/migracion/README.md).
+
 Aplicación web SPA de casino con **fichas virtuales y dinero simulado** (sin dinero real):
 tragamonedas, ruleta europea y blackjack, con verificación de edad, billetera, límites de juego
 responsable, administración y auditoría inalterable.
