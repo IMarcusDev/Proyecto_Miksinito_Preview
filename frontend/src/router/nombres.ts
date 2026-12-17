@@ -11,6 +11,7 @@ export const RUTAS = {
   verificacionCuenta: 'verificacion-cuenta', // J02b
   lobby: 'lobby', // J03
   billetera: 'billetera', // J04
+  tragamonedas: 'tragamonedas', // J06
   adminEstadisticas: 'admin-estadisticas', // A01 (I4)
   adminAuditoria: 'admin-auditoria', // A04 (I4)
 } as const

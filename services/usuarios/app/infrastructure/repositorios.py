@@ -240,6 +240,37 @@ class RepositorioTransaccionesSql(_Repo):
         self._s.add(m.TransaccionModelo(**campos))
         await self._s.flush()
 
+    @staticmethod
+    def _transaccion(fila: m.TransaccionModelo) -> Transaccion:
+        return Transaccion(
+            id_transaccion=fila.id_transaccion,
+            id_billetera=fila.id_billetera,
+            tipo_transaccion=TipoTransaccion(fila.tipo_transaccion),
+            tipo_ficha=TipoFicha(fila.tipo_ficha),
+            monto_fichas=fila.monto_fichas,
+            saldo_resultante=fila.saldo_resultante,
+            fecha_transaccion=fila.fecha_transaccion,
+            valor_simulado=fila.valor_simulado,
+            id_paquete=fila.id_paquete,
+            id_partida=fila.id_partida,
+        )
+
+    async def de_partida(self, id_partida: UUID) -> list[Transaccion]:
+        t = m.TransaccionModelo
+        filas = await self._s.scalars(select(t).where(t.id_partida == id_partida))
+        return [self._transaccion(fila) for fila in filas]
+
+    async def sumar_apuestas_desde(self, id_billetera: UUID, desde: datetime) -> int:
+        t = m.TransaccionModelo
+        total = await self._s.scalar(
+            select(func.sum(t.monto_fichas)).where(
+                t.id_billetera == id_billetera,
+                t.tipo_transaccion == TipoTransaccion.APUESTA,
+                t.fecha_transaccion >= desde,
+            )
+        )
+        return int(total or 0)
+
     async def contar_compras_desde(self, id_billetera: UUID, desde: datetime) -> int:
         t = m.TransaccionModelo
         total = await self._s.scalar(
@@ -270,29 +301,50 @@ class RepositorioTransaccionesSql(_Repo):
         filas = await self._s.scalars(
             select(t)
             .where(t.id_billetera == id_billetera)
-            .order_by(t.fecha_transaccion.desc())
+            .order_by(t.fecha_transaccion.desc(), t.id_transaccion.desc())
             .offset(desplazamiento)
             .limit(limite)
         )
-        movimientos = [
-            Transaccion(
-                id_transaccion=f.id_transaccion,
-                id_billetera=f.id_billetera,
-                tipo_transaccion=TipoTransaccion(f.tipo_transaccion),
-                tipo_ficha=TipoFicha(f.tipo_ficha),
-                monto_fichas=f.monto_fichas,
-                saldo_resultante=f.saldo_resultante,
-                fecha_transaccion=f.fecha_transaccion,
-                valor_simulado=f.valor_simulado,
-                id_paquete=f.id_paquete,
-                id_partida=f.id_partida,
-            )
-            for f in filas
-        ]
+        movimientos = [self._transaccion(fila) for fila in filas]
         return PaginaMovimientos(int(total or 0), movimientos)
 
 
 class RepositorioLimitesSql(_Repo):
+    async def limite_apuestas(self, id_usuario: UUID, ahora: datetime) -> tuple[UUID, int]:
+        p, lim = m.ParametroLimiteModelo, m.LimiteJuegoModelo
+        parametro = (
+            await self._s.scalars(select(p).where(p.tipo_limite == "apuesta_diaria"))
+        ).one()
+        limite = await self._s.scalar(
+            select(lim).where(
+                lim.id_parametro == parametro.id_parametro, lim.id_usuario == id_usuario
+            )
+        )
+        if limite is None:
+            limite = lim(
+                id_limite=uuid.uuid4(),
+                id_usuario=id_usuario,
+                id_parametro=parametro.id_parametro,
+                valor_limite=parametro.valor_defecto,
+                fecha_actualizacion=ahora,
+            )
+            self._s.add(limite)
+            await self._s.flush()
+        return limite.id_limite, limite.valor_limite
+
+    async def registrar_alerta(
+        self, id_limite: UUID, porcentaje: int, accion: str, ahora: datetime
+    ) -> None:
+        self._s.add(
+            m.AlertaLimiteModelo(
+                id_alerta=uuid.uuid4(),
+                id_limite=id_limite,
+                porcentaje_consumo=porcentaje,
+                accion_aplicada=accion,
+                fecha_alerta=ahora,
+            )
+        )
+
     async def limite_compras_diarias(self, id_usuario: UUID) -> int:
         """Límite propio del jugador (I4) o, si no configuró uno, el valor por defecto."""
         p, lim = m.ParametroLimiteModelo, m.LimiteJuegoModelo
