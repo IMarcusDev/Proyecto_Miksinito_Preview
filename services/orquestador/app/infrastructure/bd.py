@@ -44,15 +44,6 @@ async def obtener_sesion() -> AsyncIterator[AsyncSession]:
         yield sesion
 
 
-async def obtener_sesion_apuesta() -> AsyncIterator[AsyncSession]:
-    """Reutiliza la conexión de la apuesta entre las transacciones de la saga."""
-    async with (
-        obtener_motor().connect() as conexion,
-        obtener_fabrica_sesiones()(bind=conexion) as sesion,
-    ):
-        yield sesion
-
-
 async def cerrar_motor() -> None:
     """Libera el pool al apagar el servicio."""
     if obtener_motor.cache_info().currsize:

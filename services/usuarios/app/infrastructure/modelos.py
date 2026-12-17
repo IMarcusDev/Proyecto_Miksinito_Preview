@@ -55,7 +55,6 @@ class UsuarioModelo(Base):
     fecha_registro: Mapped[datetime] = mapped_column(FechaHora)
     ultimo_acceso: Mapped[datetime | None] = mapped_column(FechaHora)
     bloqueo_hasta: Mapped[datetime | None] = mapped_column(FechaHora)
-    sesiones_revocadas_desde: Mapped[datetime | None] = mapped_column(FechaHora)
     totp_secreto_cifrado: Mapped[str | None] = mapped_column(Text)
 
 

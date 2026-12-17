@@ -27,7 +27,7 @@ from app.domain.billetera import (
     verificar_limite_compras,
 )
 from app.domain.cuenta import EstadoCuenta
-from app.domain.errores import ErrorConflicto, ErrorDominio, ErrorNoEncontrado, ErrorReglaNegocio
+from app.domain.errores import ErrorDominio, ErrorNoEncontrado, ErrorReglaNegocio
 
 TAMANO_MAXIMO_PAGINA = 100
 
@@ -64,7 +64,7 @@ async def _estado(
     compras = await uow.transacciones.contar_compras_desde(
         billetera.id_billetera, inicio_del_dia_ecuador(ahora)
     )
-    return compras, await uow.limites.limite_compras_diarias(usuario_id, ahora)
+    return compras, await uow.limites.limite_compras_diarias(usuario_id)
 
 
 class ConsultarSaldo:
@@ -114,14 +114,14 @@ class ComprarPaquete:
     async def ejecutar(self, id_usuario: UUID, id_paquete: UUID, ip_origen: str) -> Comprobante:
         ahora = self._reloj()
         async with self._unidad() as uow:
-            billetera = await _billetera_de(uow, id_usuario, bloquear=True)
             usuario = await uow.usuarios.por_id(id_usuario)
             if usuario is None:
                 raise ErrorNoEncontrado("El usuario no existe.")
+            billetera = await _billetera_de(uow, id_usuario, bloquear=True)
             compras, limite = await _estado(uow, id_usuario, billetera, ahora)
             paquete = await uow.paquetes.por_id(id_paquete)
             try:
-                await self._validar(uow, usuario, billetera, paquete, compras, limite, ahora)
+                await self._validar(uow, usuario, paquete, compras, limite, ahora)
             except ErrorDominio as error:
                 await self._auditoria.publicar(
                     EventoAuditoria(
@@ -157,24 +157,6 @@ class ComprarPaquete:
             )
             await uow.billeteras.guardar(billetera)
             await uow.transacciones.agregar(transaccion)
-            for porcentaje, accion, evento in (
-                (80, "alerta", "alerta_limite"),
-                (100, "bloqueo", "bloqueo_limite"),
-            ):
-                if compras * 100 < limite * porcentaje <= (compras + 1) * 100:
-                    id_limite, _ = await uow.limites.limite_con_alertas(
-                        id_usuario, "compras_diarias", ahora
-                    )
-                    await uow.limites.registrar_alerta(id_limite, porcentaje, accion, ahora)
-                    await self._auditoria.publicar(
-                        EventoAuditoria(
-                            evento,
-                            f"Consumo de {porcentaje} % del límite diario de compras",
-                            ip_origen,
-                            id_usuario,
-                            datos_nuevos={"tipo": "compras_diarias", "consumo": compras + 1},
-                        )
-                    )
             await self._auditoria.publicar(
                 EventoAuditoria(
                     "compra_fichas",
@@ -198,7 +180,6 @@ class ComprarPaquete:
     async def _validar(
         uow: UnidadDeTrabajo,
         usuario: Usuario,
-        billetera: Billetera,
         paquete: Paquete | None,
         compras: int,
         limite: int,
@@ -224,80 +205,3 @@ class ComprarPaquete:
             )
         validar_paquete(paquete.cantidad_fichas)
         verificar_limite_compras(compras, limite, ahora)
-        tope = await uow.limites.consultar(usuario.id_usuario, "apuesta_diaria", ahora)
-        apostado = await uow.transacciones.sumar_apuestas_regulares_desde(
-            billetera.id_billetera, inicio_del_dia_ecuador(ahora)
-        )
-        if apostado >= tope.vigente:
-            raise ErrorReglaNegocio(
-                "Alcanzaste tu límite diario de apuestas. Solo puedes consultar tu saldo "
-                "o canjear fichas hasta las 00:00 de Ecuador.",
-                codigo="LIMITE_APUESTAS",
-                regla="RN-11",
-            )
-
-
-class CanjearFichas:
-    def __init__(
-        self, unidad: FabricaUnidadDeTrabajo, auditoria: PublicadorAuditoria, reloj: Reloj
-    ) -> None:
-        self._unidad = unidad
-        self._auditoria = auditoria
-        self._reloj = reloj
-
-    async def ejecutar(self, usuario: UUID, id_canje: UUID, cantidad: int, ip: str) -> Transaccion:
-        async with self._unidad() as uow:
-            billetera = await _billetera_de(uow, usuario, bloquear=True)
-            anterior = await uow.transacciones.por_id(id_canje)
-            if anterior is not None:
-                if (
-                    anterior.id_billetera != billetera.id_billetera
-                    or anterior.tipo_transaccion is not TipoTransaccion.CANJE
-                    or anterior.monto_fichas != cantidad
-                ):
-                    raise ErrorConflicto("El identificador corresponde a otra operación.")
-                return anterior
-            cuenta = await uow.usuarios.por_id(usuario)
-            if cuenta is None or cuenta.estado_cuenta not in (
-                EstadoCuenta.ACTIVA,
-                EstadoCuenta.PAUSADA,
-            ):
-                raise ErrorReglaNegocio("Tu cuenta no puede canjear fichas.", regla="RN-04")
-            if cantidad < 100 or cantidad > billetera.saldo_regular:
-                raise ErrorReglaNegocio(
-                    "Canjea desde 100 fichas y hasta tu saldo regular.",
-                    codigo="CANJE_INVALIDO",
-                )
-            ahora = self._reloj()
-            saldo_anterior = billetera.saldo_regular
-            billetera.saldo_regular -= cantidad
-            billetera.fecha_actualizacion = ahora
-            transaccion = Transaccion(
-                id_canje,
-                billetera.id_billetera,
-                TipoTransaccion.CANJE,
-                TipoFicha.REGULAR,
-                cantidad,
-                billetera.saldo_regular,
-                ahora,
-                valor_simulado(cantidad),
-            )
-            await uow.billeteras.guardar(billetera)
-            await uow.transacciones.agregar(transaccion)
-            await self._auditoria.publicar(
-                EventoAuditoria(
-                    "canje_fichas",
-                    f"Canje de {cantidad} fichas regulares",
-                    ip,
-                    usuario,
-                    datos_anteriores={"saldo_regular": saldo_anterior},
-                    datos_nuevos={
-                        "id_transaccion": str(id_canje),
-                        "cantidad_fichas": cantidad,
-                        "saldo_regular": billetera.saldo_regular,
-                        "valor_simulado": str(transaccion.valor_simulado),
-                    },
-                )
-            )
-            await uow.confirmar()
-            return transaccion

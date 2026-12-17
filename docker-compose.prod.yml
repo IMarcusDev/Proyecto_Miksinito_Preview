@@ -64,7 +64,7 @@ services:
 
   mock-identidad:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-mock-identidad:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-mock-identidad:${VERSION}
 
   mailpit:
     image: axllent/mailpit:v1.21
@@ -72,7 +72,7 @@ services:
 
   ms-usuarios:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-usuarios:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-usuarios:${VERSION}
     secrets: [jwt_publica, jwt_privada]
     environment:
       <<: *entorno-comun
@@ -97,7 +97,7 @@ services:
 
   ms-orquestador:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-orquestador:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-orquestador:${VERSION}
     environment:
       <<: *entorno-comun
       URL_BD: postgresql+asyncpg://app_orquestador:${CLAVE_APP_ORQUESTADOR}@bd_juegos:5432/bd_juegos
@@ -109,19 +109,19 @@ services:
 
   ms-tragamonedas:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-tragamonedas:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-tragamonedas:${VERSION}
 
   ms-ruleta:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-ruleta:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-ruleta:${VERSION}
 
   ms-blackjack:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-blackjack:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-blackjack:${VERSION}
 
   ms-auditoria:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-auditoria:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-auditoria:${VERSION}
     environment:
       <<: *entorno-comun
       URL_BD: postgresql+asyncpg://app_auditoria:${CLAVE_APP_AUDITORIA}@bd_auditoria:5432/bd_auditoria
@@ -131,7 +131,7 @@ services:
 
   ms-estadisticas:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-ms-estadisticas:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-ms-estadisticas:${VERSION}
     environment:
       <<: *entorno-comun
       URL_BD: postgresql+asyncpg://app_estadisticas:${CLAVE_APP_ESTADISTICAS}@bd_auditoria:5432/bd_auditoria
@@ -144,7 +144,7 @@ services:
 
   gateway:
     <<: *python
-    image: ${REGISTRO}/casino-virtual-gateway:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-gateway:${VERSION}
     environment:
       <<: *entorno-comun
       URL_MS_USUARIOS: http://ms-usuarios:8001
@@ -159,7 +159,7 @@ services:
       LIMITE_TASA_POR_MINUTO: ${LIMITE_TASA_POR_MINUTO:-300}
 
   frontend:
-    image: ${REGISTRO}/casino-virtual-frontend:${VERSION}
+    image: ${REGISTRO}/proyecto-mikasinito-final-frontend:${VERSION}
     restart: unless-stopped
 
   caddy:

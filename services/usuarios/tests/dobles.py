@@ -14,7 +14,6 @@ from app.application.puertos import (
     Billetera,
     CodigoActivacion,
     EventoAuditoria,
-    LimiteResponsable,
     PaginaMovimientos,
     Paquete,
     Persona,
@@ -24,8 +23,7 @@ from app.application.puertos import (
     Usuario,
 )
 from app.application.seguridad import Rol
-from app.domain.billetera import TipoFicha, TipoTransaccion
-from app.domain.cuenta import EstadoCuenta
+from app.domain.billetera import TipoTransaccion
 from app.domain.errores import ErrorServicioExterno
 
 INICIO = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)  # 12:00 en Ecuador
@@ -88,12 +86,6 @@ class RepoUsuarios(_Repos):
     async def por_id(self, id_usuario: UUID) -> Usuario | None:
         return self.d.usuarios.get(id_usuario)
 
-    async def estado_para_jugar(
-        self, id_usuario: UUID, ahora: datetime
-    ) -> tuple[EstadoCuenta | None, bool]:
-        usuario = self.d.usuarios.get(id_usuario)
-        return (usuario.estado_cuenta if usuario else None, id_usuario in self.d.pausados)
-
     async def agregar(self, usuario: Usuario) -> None:
         self.d.usuarios[usuario.id_usuario] = usuario
 
@@ -146,19 +138,6 @@ class RepoTransacciones(_Repos):
     async def agregar(self, transaccion: Transaccion) -> None:
         self.d.transacciones.append(transaccion)
 
-    async def de_partida(self, id_partida: UUID) -> list[Transaccion]:
-        return [t for t in self.d.transacciones if t.id_partida == id_partida]
-
-    async def sumar_apuestas_regulares_desde(self, id_billetera: UUID, desde: datetime) -> int:
-        return sum(
-            t.monto_fichas
-            for t in self.d.transacciones
-            if t.id_billetera == id_billetera
-            and t.tipo_transaccion == TipoTransaccion.APUESTA
-            and t.tipo_ficha == TipoFicha.REGULAR
-            and t.fecha_transaccion >= desde
-        )
-
     async def contar_compras_desde(self, id_billetera: UUID, desde: datetime) -> int:
         return sum(
             1
@@ -187,20 +166,7 @@ class RepoTransacciones(_Repos):
 
 
 class RepoLimites(_Repos):
-    async def limite_con_alertas(
-        self, id_usuario: UUID, tipo: str, ahora: datetime
-    ) -> tuple[UUID, int]:
-        return id_usuario, self.d.limite_compras
-
-    async def registrar_alerta(
-        self, id_limite: UUID, porcentaje: int, accion: str, ahora: datetime
-    ) -> None:
-        pass
-
-    async def consultar(self, id_usuario: UUID, tipo: str, ahora: datetime) -> LimiteResponsable:
-        return LimiteResponsable(tipo, 100, 5000, 2000)
-
-    async def limite_compras_diarias(self, id_usuario: UUID, ahora: datetime) -> int:
+    async def limite_compras_diarias(self, id_usuario: UUID) -> int:
         return self.d.limite_compras
 
     async def en_pausa(self, id_usuario: UUID, ahora: datetime) -> bool:

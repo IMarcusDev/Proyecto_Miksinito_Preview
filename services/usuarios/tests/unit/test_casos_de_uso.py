@@ -26,9 +26,7 @@ from app.application.cuentas import (
     ReintentarVerificaciones,
     SolicitudRegistro,
 )
-from app.application.movimientos_juego import MovimientoJuego, RegistrarMovimientoJuego
 from app.application.puertos import Usuario
-from app.domain.billetera import TipoTransaccion
 from app.domain.cuenta import EstadoCuenta
 from app.domain.errores import (
     ErrorConflicto,
@@ -110,31 +108,6 @@ class Entorno:
 @pytest.fixture
 def e() -> Entorno:
     return Entorno()
-
-
-async def test_la_apuesta_alerta_y_bloquea_segun_el_consumo_regular(e: Entorno) -> None:
-    usuario = await e.jugador_activo()
-    e.fijar_saldo(usuario, 2500)
-    registrar = RegistrarMovimientoJuego(e.base.unidad, e.auditoria, e.reloj)
-    apuesta = MovimientoJuego(usuario.id_usuario, uuid.uuid4(), TipoTransaccion.APUESTA, 1750, IP)
-    e.base.datos.pausados.add(usuario.id_usuario)
-    with pytest.raises(ErrorReglaNegocio, match="en pausa"):
-        await registrar.ejecutar(apuesta)
-    e.base.datos.pausados.clear()
-
-    primero = await registrar.ejecutar(apuesta)
-    segundo = await registrar.ejecutar(replace(apuesta, id_partida=uuid.uuid4(), monto=400))
-    repetido = await registrar.ejecutar(apuesta)
-
-    assert (primero.apostado_hoy, segundo.apostado_hoy, repetido.apostado_hoy) == (1600, 2000, 2000)
-    assert segundo.saldo_regular == 500
-    criticos = {"alerta_limite", "bloqueo_limite"}
-    assert [ev.tipo_evento for ev in e.auditoria.eventos if ev.tipo_evento in criticos] == [
-        "alerta_limite",
-        "bloqueo_limite",
-    ]
-    with pytest.raises(ErrorReglaNegocio, match="límite diario"):
-        await registrar.ejecutar(replace(apuesta, id_partida=uuid.uuid4(), monto=50))
 
 
 # ------------------------------------------------------------------ CP-01 / CP-02 registro

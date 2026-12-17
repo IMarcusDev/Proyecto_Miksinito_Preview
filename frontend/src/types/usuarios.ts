@@ -70,20 +70,3 @@ export interface Comprobante {
   fecha_transaccion: string
   saldo: Saldo
 }
-
-export interface Movimiento {
-  id_transaccion: string
-  tipo_transaccion: 'compra' | 'canje' | 'bono' | 'apuesta' | 'premio' | 'devolucion'
-  tipo_ficha: 'regular' | 'promocional'
-  monto_fichas: number
-  saldo_resultante: number
-  valor_simulado: string | null
-  fecha_transaccion: string
-}
-
-export interface PaginaMovimientos {
-  total: number
-  pagina: number
-  tamano: number
-  movimientos: Movimiento[]
-}

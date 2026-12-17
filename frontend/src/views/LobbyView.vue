@@ -8,7 +8,6 @@ import BotonBase from '@/components/base/BotonBase.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
 import TarjetaJuego from '@/components/lobby/TarjetaJuego.vue'
 import { RUTAS } from '@/router/nombres'
-import { consultarCatalogo, type Juego } from '@/services/juegos'
 import { consultarPerfil } from '@/services/usuarios'
 import { useBilleteraStore } from '@/stores/billetera'
 import { useSesionStore } from '@/stores/sesion'
@@ -17,13 +16,9 @@ import { formatearFichas } from '@/utils/formato'
 const billetera = useBilleteraStore()
 const sesion = useSesionStore()
 const nombre = ref(sesion.usuario?.nombreUsuario ?? '')
-const catalogo = ref<Juego[]>([])
 
 onMounted(async () => {
   void billetera.cargar().catch(() => undefined)
-  void consultarCatalogo()
-    .then((juegos) => (catalogo.value = juegos))
-    .catch(() => undefined)
   try {
     nombre.value = (await consultarPerfil()).nombres.split(' ')[0] ?? nombre.value
   } catch {
@@ -90,19 +85,14 @@ const JUEGOS = [
     <section class="mesas" aria-labelledby="titulo-mesas">
       <div class="mesas__cabecera">
         <h2 id="titulo-mesas" class="mesas__titulo">Juegos</h2>
+        <p class="mesas__detalle">Las mesas abren en las próximas versiones.</p>
       </div>
       <div class="mesas__grilla">
         <TarjetaJuego
           v-for="juego in JUEGOS"
           :key="juego.juego"
           v-bind="juego"
-          :apuesta-minima="
-            catalogo.find((entrada) => entrada.nombre_juego === juego.titulo)?.apuesta_minima ??
-            juego.apuestaMinima
-          "
-          :disponible="
-            catalogo.some((entrada) => entrada.nombre_juego === juego.titulo && entrada.habilitado)
-          "
+          :disponible="false"
         />
       </div>
     </section>
@@ -119,7 +109,8 @@ const JUEGOS = [
         :detalle="`${billetera.saldo.compras_hoy} / ${billetera.saldo.limite_compras}`"
       />
       <p class="responsable__nota">
-        El contador de compras se reinicia a las 00:00 (hora de Ecuador).
+        Los límites de apuesta diaria y de tiempo de sesión se mostrarán aquí cuando abran las
+        mesas. El contador de compras se reinicia a las 00:00 (hora de Ecuador).
       </p>
     </section>
   </LayoutJugador>

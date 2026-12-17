@@ -32,7 +32,7 @@ def obtener_caso_salud(
     return ConsultarSalud(configuracion.nombre_servicio, configuracion.version, comprobadores)
 
 
-async def obtener_validador() -> ValidadorToken:
+def obtener_validador() -> ValidadorToken:
     return obtener_validador_jwt()
 
 

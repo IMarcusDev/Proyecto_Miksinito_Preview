@@ -55,8 +55,9 @@ gh api -X PUT "repos/PROPIETARIO/REPO/environments/produccion" --input - <<'EOF'
 EOF
 ```
 
-`ID_DEL_REVISOR`: `gh api users/<usuario> --jq .id`. El job `desplegar-produccion` espera esa
-aprobación antes de ejecutarse.
+`ID_DEL_REVISOR` se obtiene con `gh api users/<usuario> --jq .id`. Una vez publicado el Release
+desde `main`, abre **Actions → cd-main → Run workflow**, elige `main` y escribe su etiqueta.
+GitHub pide la aprobación adicional de los revisores si el entorno los tiene configurados.
 
 ## 4. Secretos y variables
 
@@ -67,9 +68,9 @@ aprobación antes de ejecutarse.
 | `JWT_PUBLICA_PEM` | Secreto | Entorno `produccion` | Clave pública RS256. |
 | `E2E_ITERACION` | Variable | Repositorio | Filtro de las E2E de la iteración en `ci-test` (p. ej. `Iteración 1`). |
 
-`GITHUB_TOKEN` basta para GHCR y Releases (los workflows declaran `packages: write` y
-`contents: write` donde corresponde). En **Settings → Actions → General**, permite
-"Read and write permissions" para que el release pueda crear tags.
+Las imágenes se publican en `ghcr.io/<propietario>/proyecto-mikasinito-final-<servicio>`.
+El workflow vincula cada paquete al repositorio mediante la etiqueta OCI de origen y declara los
+permisos `packages: write` y `contents: write` en los jobs que los usan.
 
 ```bash
 gh secret set ENV_PRODUCCION --env produccion < .env.produccion

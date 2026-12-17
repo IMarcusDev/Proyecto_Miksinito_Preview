@@ -37,33 +37,11 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | KPI-01 Saldo = historial | RN-16 (base) | Compras concurrentes respetan el límite y el saldo coincide con las transacciones | `tests/api/test_i1_flujos.py::test_kpi01_*`, `test_casos_de_uso.py::test_kpi01_*` | ✅ |
 | PA-01 a PA-03 por la interfaz | — | E2E Playwright a 360 y 1366 px | `tests/e2e/pruebas/i1-aceptacion.spec.ts` | ✅ |
 
-## Iteración 2: tragamonedas y saldo
+## Iteraciones siguientes
 
-| Requisito | Reglas | Prueba | Archivos | Estado |
+| Iteración | Requisitos | Reglas | Pruebas de aceptación | Estado |
 |---|---|---|---|---|
-| RF-08 Jugar tragamonedas | RN-14, RN-15, RN-18, D-02 | CP-08, pagos de las 216 combinaciones y chi-cuadrado por rodillo | `services/tragamonedas/tests/unit/test_rodillos.py`, `services/tragamonedas/tests/contract/test_ijuego.py` | ✅ |
-| RF-11 Actualizar saldo e historial | RN-06, RN-16, D-03 | PA-04, tres 7 dejan un saldo de 14.950 y movimientos de −50 y +2.500 | `tests/e2e/pruebas/i2-aceptacion.spec.ts`, `tests/api/test_i2_apuestas.py` | ✅ |
-| RNF-03 Integridad de apuestas | RN-10, RN-11, RN-14, RN-16 | PA-05, CP-11 y CP-R03, 100 apuestas, saldo conciliado, campos y sesión ajena rechazados | `tests/api/test_i2_apuestas.py`, `tests/e2e/pruebas/i2-aceptacion.spec.ts` | ✅ |
-| Compensación de partida | RN-16 | Interrupción tras el débito anula la partida y devuelve ambos tipos de ficha | `tests/api/test_i2_apuestas.py`, `services/orquestador/tests/unit/test_partidas.py` | ✅ |
-| RNF-08 Extender el catálogo | RN-18 | CP-R08, juego de prueba registrado sin modificar el orquestador | `tests/api/test_i2_apuestas.py` | ✅ |
-| RNF-01 Rendimiento | KPI-08 | CP-R01, 50 jugadores y 20 partidas por cuenta con p95 ≤ 2 s | `tests/carga/locustfile.py`, `.github/workflows/cd-main.yml` | ⏳ p95 de 5,0 s en local |
-
-## Iteración 3: ruleta europea y blackjack
-
-| Requisito | Reglas | Prueba | Archivos | Estado |
-|---|---|---|---|---|
-| RF-09 Jugar ruleta europea | RN-14 a RN-16 | CP-09, frecuencia de los 37 números, caso del cero y pagos por apuesta | `services/ruleta/tests/unit/test_ruleta.py`, `tests/api/test_i3_ruleta.py` | ✅ |
-| RF-10 Jugar blackjack | RN-14 a RN-16, D-04 | CP-10, naturales, empate, mano pasada, banca en 17, carta oculta y devolución por cierre de sesión | `services/blackjack/tests/unit/test_manos.py`, `tests/api/test_i3_blackjack.py` | ✅ |
-| RF-11 Actualizar saldo e historial | RN-06, RN-16, RN-18 | Reintentos de una misma partida y revisión de mano, liquidación de varias apuestas y rechazo de revisiones obsoletas | `services/orquestador/tests/unit/test_partidas.py`, `tests/api/test_i3_*.py` | ✅ |
-| J07 Ruleta y J08 Blackjack | RF-09, RF-10 | Partidas completas y actualización del saldo por HTTPS a 360 y 1366 px | `tests/e2e/pruebas/i3-*.spec.ts` | ✅ |
-
-## Iteración 4 · Juego responsable, administración y auditoría
-
-| Requisito | Regla | Prueba | Evidencia |
-|---|---|---|---|
-| RF-06 · Canje | RN-07 | CP-06, PA-06, canje idempotente y partida en curso | `tests/api/test_i4_juego_responsable.py`, `tests/api/test_i3_blackjack.py`, `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
-| RF-07 · Límites y pausa | RN-10 a RN-13, D-05 | CP-07, PA-07, reducción, aumento diferido, pausa y concurrencia | `tests/api/test_i4_juego_responsable.py`, `tests/api/test_i2_apuestas.py`, `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
-| RF-12 y RF-13 · Administración | RN-18, RN-19 | CP-12, CP-13, PA-08, cédula enmascarada, suspensión y nueva versión | `tests/api/test_i4_gestion.py`, `services/orquestador/tests/unit/test_partidas.py` |
-| RF-15 · Estadísticas | — | CP-15, agregados y permisos por período | `tests/api/test_i4_gestion.py`, `frontend/src/views/__tests__/vistas-i4.spec.ts` |
-| RF-17 · Auditoría | RN-20, RN-21 | CP-17, PA-09, filtros, observaciones, exportaciones e intentos denegados | `tests/api/test_i4_gestion.py`, `services/auditoria/tests/unit/test_api_eventos.py` |
-| RNF-07 · Compatibilidad | — | CP-R07, pantallas de la iteración a 360, 1366 y 1920 px | `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
+| I1 | RF-01 a RF-05, RF-14, RNF-02, RNF-04, RNF-05 | RN-01 a RN-09, RN-20, RN-21 | PA-01, PA-02, PA-03; CP-01 a CP-05, CP-14, CP-R02, CP-R04, CP-R05 | ✅ (ver arriba) |
+| I2 | RF-08, RF-11, RNF-01, RNF-03, RNF-08 | RN-06, RN-10, RN-11, RN-14 a RN-16, RN-18 | PA-04, PA-05; CP-08, CP-11, CP-R01, CP-R03, CP-R08 | ⏳ |
+| I3 | RF-09, RF-10 | RN-15, RN-16 | CP-09, CP-10 | ⏳ |
+| I4 | RF-06, RF-07, RF-12, RF-13, RF-15, RF-17 | RN-09 a RN-13, RN-17 a RN-19, RN-21 | PA-06 a PA-09; CP-06, CP-07, CP-12, CP-13, CP-15, CP-17, CP-R07 | ⏳ |

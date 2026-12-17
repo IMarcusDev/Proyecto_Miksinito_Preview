@@ -7,7 +7,6 @@ from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.api.errores import registrar_manejadores_error
-from app.api.resumen import router as router_resumen
 from app.api.salud import router as router_salud
 from app.infrastructure.bd import cerrar_motor
 from app.infrastructure.configuracion import obtener_configuracion
@@ -39,7 +38,6 @@ def crear_aplicacion() -> FastAPI:
     )
     registrar_manejadores_error(app)
     app.include_router(router_salud)
-    app.include_router(router_resumen)
 
     Instrumentator(excluded_handlers=list(RUTAS_OPERACION)).instrument(app).expose(
         app, endpoint="/metricas", include_in_schema=False

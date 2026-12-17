@@ -1,7 +1,7 @@
 # Prueba final (PR de test hacia main) y entrega continua (push a main).
 #   PR → regresión completa + build de todas las imágenes + escaneo Trivy.
-#   push → publicación en GHCR, tag y GitHub Release, y despliegue al entorno "produccion"
-#          (requiere aprobación manual de los revisores del entorno).
+#   push → publicación en GHCR, tag y GitHub Release.
+#   ejecución manual → despliegue de la versión publicada al entorno "produccion".
 name: cd-main
 
 on:
@@ -9,6 +9,12 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Versión publicada autorizada para despliegue
+        required: true
+        type: string
 
 concurrency:
   group: cd-main-${{ github.ref }}
@@ -48,48 +54,12 @@ jobs:
     with:
       e2e_completas: true
 
-  carga:
-    name: Carga de apuestas
-    needs: [regresion, imagenes]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      PUERTO_HTTP_PRUEBAS: "0"
-      PUERTO_HTTPS_PRUEBAS: "0"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Preparar stack con monitoreo
-        run: |
-          python -m pip install -r tests/requirements.txt locust
-          python scripts/generar_secretos.py
-          docker compose -f docker-compose.test.yml --profile monitoreo up -d --build --wait
-      - name: Ejecutar CP-R01
-        run: |
-          python -m tests.carga.preparar
-          python -m locust -f tests/carga/locustfile.py --headless -u 50 -r 50 -t 60s --host http://localhost:8000 --csv reportes/carga --only-summary
-      - name: Guardar logs de los servicios si falla CP-R01
-        if: failure()
-        run: |
-          mkdir -p reportes
-          docker compose -f docker-compose.test.yml --profile monitoreo logs --no-color > reportes/carga-docker.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: carga-apuestas
-          path: |
-            reportes/carga*.csv
-            reportes/carga-docker.log
-      - name: Bajar el stack
-        if: always()
-        run: docker compose -f docker-compose.test.yml --profile monitoreo down
+  # CP-R01 se incorpora en la Iteración 2.
 
   imagenes:
     name: Imagen ${{ matrix.imagen.nombre }}
     needs: catalogo
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -99,7 +69,7 @@ jobs:
       matrix:
         imagen: ${{ fromJSON(needs.catalogo.outputs.imagenes) }}
     env:
-      NOMBRE: ghcr.io/${{ needs.catalogo.outputs.propietario }}/casino-virtual-${{ matrix.imagen.nombre }}
+      NOMBRE: ghcr.io/${{ needs.catalogo.outputs.propietario }}/proyecto-mikasinito-final-${{ matrix.imagen.nombre }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -110,6 +80,7 @@ jobs:
           context: ${{ matrix.imagen.ruta }}
           load: true
           tags: ${{ env.NOMBRE }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.imagen.ruta }}
           cache-to: type=gha,mode=max,scope=${{ matrix.imagen.ruta }}
 
@@ -197,8 +168,8 @@ jobs:
 
   desplegar-produccion:
     name: Desplegar en producción
-    needs: [catalogo, release]
-    if: github.event_name == 'push'
+    needs: catalogo
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: produccion
@@ -213,6 +184,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Verificar la versión publicada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ETIQUETA: ${{ inputs.etiqueta }}
+        run: |
+          [[ "$ETIQUETA" == "v$VERSION" ]]
+          [[ "$(gh release view "$ETIQUETA" --json isDraft --jq '.isDraft')" == false ]]
+          git fetch --no-tags origin "refs/tags/$ETIQUETA"
+          [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]]
 
       - name: Paquete de despliegue (.env de producción y claves desde secretos)
         env:

@@ -13,7 +13,6 @@ from sqlalchemy.sql.elements import ColumnElement
 from app.application.puertos import (
     Billetera,
     CodigoActivacion,
-    LimiteResponsable,
     PaginaMovimientos,
     Paquete,
     Persona,
@@ -125,20 +124,6 @@ class RepositorioUsuariosSql(_Repo):
     async def por_id(self, id_usuario: UUID) -> Usuario | None:
         return await self._uno(m.UsuarioModelo.id_usuario == id_usuario)
 
-    async def estado_para_jugar(
-        self, id_usuario: UUID, ahora: datetime
-    ) -> tuple[EstadoCuenta | None, bool]:
-        pausa = m.PausaJuegoModelo
-        activa = exists().where(
-            pausa.id_usuario == id_usuario, pausa.fecha_inicio <= ahora, pausa.fecha_fin > ahora
-        )
-        fila = (
-            await self._s.execute(
-                self._con_rol().where(m.UsuarioModelo.id_usuario == id_usuario).add_columns(activa)
-            )
-        ).first()
-        return (EstadoCuenta(fila[0].estado_cuenta), fila[2]) if fila else (None, False)
-
     async def agregar(self, usuario: Usuario) -> None:
         self._s.add(m.UsuarioModelo(**_campos_usuario(usuario)))
         id_rol = await self._s.scalar(
@@ -228,16 +213,7 @@ class RepositorioBilleterasSql(_Repo):
         )
 
     async def guardar(self, billetera: Billetera) -> None:
-        tabla = m.BilleteraModelo
-        await self._s.execute(
-            update(tabla)
-            .where(tabla.id_billetera == billetera.id_billetera)
-            .values(
-                saldo_regular=billetera.saldo_regular,
-                saldo_promocional=billetera.saldo_promocional,
-                fecha_actualizacion=billetera.fecha_actualizacion,
-            )
-        )
+        await self._s.merge(m.BilleteraModelo(**vars(billetera)))
 
 
 class RepositorioPaquetesSql(_Repo):
@@ -263,42 +239,6 @@ class RepositorioTransaccionesSql(_Repo):
         campos["tipo_ficha"] = str(transaccion.tipo_ficha)
         self._s.add(m.TransaccionModelo(**campos))
         await self._s.flush()
-
-    @staticmethod
-    def _transaccion(fila: m.TransaccionModelo) -> Transaccion:
-        return Transaccion(
-            id_transaccion=fila.id_transaccion,
-            id_billetera=fila.id_billetera,
-            tipo_transaccion=TipoTransaccion(fila.tipo_transaccion),
-            tipo_ficha=TipoFicha(fila.tipo_ficha),
-            monto_fichas=fila.monto_fichas,
-            saldo_resultante=fila.saldo_resultante,
-            fecha_transaccion=fila.fecha_transaccion,
-            valor_simulado=fila.valor_simulado,
-            id_paquete=fila.id_paquete,
-            id_partida=fila.id_partida,
-        )
-
-    async def de_partida(self, id_partida: UUID) -> list[Transaccion]:
-        t = m.TransaccionModelo
-        filas = await self._s.scalars(select(t).where(t.id_partida == id_partida))
-        return [self._transaccion(fila) for fila in filas]
-
-    async def por_id(self, id_transaccion: UUID) -> Transaccion | None:
-        fila = await self._s.get(m.TransaccionModelo, id_transaccion)
-        return self._transaccion(fila) if fila is not None else None
-
-    async def sumar_apuestas_regulares_desde(self, id_billetera: UUID, desde: datetime) -> int:
-        t = m.TransaccionModelo
-        total = await self._s.scalar(
-            select(func.sum(t.monto_fichas)).where(
-                t.id_billetera == id_billetera,
-                t.tipo_transaccion == TipoTransaccion.APUESTA,
-                t.tipo_ficha == TipoFicha.REGULAR,
-                t.fecha_transaccion >= desde,
-            )
-        )
-        return int(total or 0)
 
     async def contar_compras_desde(self, id_billetera: UUID, desde: datetime) -> int:
         t = m.TransaccionModelo
@@ -330,126 +270,52 @@ class RepositorioTransaccionesSql(_Repo):
         filas = await self._s.scalars(
             select(t)
             .where(t.id_billetera == id_billetera)
-            .order_by(t.fecha_transaccion.desc(), t.id_transaccion.desc())
+            .order_by(t.fecha_transaccion.desc())
             .offset(desplazamiento)
             .limit(limite)
         )
-        movimientos = [self._transaccion(fila) for fila in filas]
+        movimientos = [
+            Transaccion(
+                id_transaccion=f.id_transaccion,
+                id_billetera=f.id_billetera,
+                tipo_transaccion=TipoTransaccion(f.tipo_transaccion),
+                tipo_ficha=TipoFicha(f.tipo_ficha),
+                monto_fichas=f.monto_fichas,
+                saldo_resultante=f.saldo_resultante,
+                fecha_transaccion=f.fecha_transaccion,
+                valor_simulado=f.valor_simulado,
+                id_paquete=f.id_paquete,
+                id_partida=f.id_partida,
+            )
+            for f in filas
+        ]
         return PaginaMovimientos(int(total or 0), movimientos)
 
 
 class RepositorioLimitesSql(_Repo):
-    async def _filas(
-        self, id_usuario: UUID, tipo: str
-    ) -> tuple[m.ParametroLimiteModelo, m.LimiteJuegoModelo | None]:
+    async def limite_compras_diarias(self, id_usuario: UUID) -> int:
+        """Límite propio del jugador (I4) o, si no configuró uno, el valor por defecto."""
         p, lim = m.ParametroLimiteModelo, m.LimiteJuegoModelo
-        parametro, limite = (
-            await self._s.execute(
-                select(p, lim)
-                .outerjoin(
-                    lim, (lim.id_parametro == p.id_parametro) & (lim.id_usuario == id_usuario)
-                )
-                .where(p.tipo_limite == tipo)
-            )
-        ).one()
-        return parametro, limite
-
-    @staticmethod
-    def _vigente(
-        parametro: m.ParametroLimiteModelo, limite: m.LimiteJuegoModelo | None, ahora: datetime
-    ) -> LimiteResponsable:
-        vigente = parametro.valor_defecto
-        pendiente = desde = None
-        if limite is not None:
-            vigente = limite.valor_limite
-            pendiente, desde = limite.valor_pendiente, limite.fecha_vigencia_cambio
-            if pendiente is not None and desde is not None and desde <= ahora:
-                vigente = pendiente
-                pendiente = desde = None
-        return LimiteResponsable(
-            parametro.tipo_limite,
-            parametro.valor_minimo,
-            parametro.valor_maximo,
-            vigente,
-            pendiente,
-            desde,
+        propio = await self._s.scalar(
+            select(lim.valor_limite)
+            .join(p, p.id_parametro == lim.id_parametro)
+            .where(lim.id_usuario == id_usuario, p.tipo_limite == "compras_diarias")
         )
-
-    async def consultar(self, id_usuario: UUID, tipo: str, ahora: datetime) -> LimiteResponsable:
-        parametro, fila = await self._filas(id_usuario, tipo)
-        return self._vigente(parametro, fila, ahora)
-
-    async def cambiar(self, id_usuario: UUID, limite: LimiteResponsable, ahora: datetime) -> None:
-        parametro, fila = await self._filas(id_usuario, limite.tipo)
-        if fila is None:
-            fila = m.LimiteJuegoModelo(
-                id_limite=uuid.uuid4(),
-                id_usuario=id_usuario,
-                id_parametro=parametro.id_parametro,
-            )
-            self._s.add(fila)
-        fila.valor_limite = limite.vigente
-        fila.valor_pendiente = limite.pendiente
-        fila.fecha_vigencia_cambio = limite.desde
-        fila.fecha_actualizacion = ahora
-        await self._s.flush()
-
-    async def limite_con_alertas(
-        self, id_usuario: UUID, tipo: str, ahora: datetime
-    ) -> tuple[UUID, int]:
-        parametro, fila = await self._filas(id_usuario, tipo)
-        limite = self._vigente(parametro, fila, ahora)
-        if fila is None:
-            fila = m.LimiteJuegoModelo(
-                id_limite=uuid.uuid4(),
-                id_usuario=id_usuario,
-                id_parametro=parametro.id_parametro,
-                valor_limite=limite.vigente,
-                fecha_actualizacion=ahora,
-            )
-            self._s.add(fila)
-            await self._s.flush()
-        return fila.id_limite, limite.vigente
-
-    async def registrar_alerta(
-        self, id_limite: UUID, porcentaje: int, accion: str, ahora: datetime
-    ) -> None:
-        self._s.add(
-            m.AlertaLimiteModelo(
-                id_alerta=uuid.uuid4(),
-                id_limite=id_limite,
-                porcentaje_consumo=porcentaje,
-                accion_aplicada=accion,
-                fecha_alerta=ahora,
-            )
+        if propio is not None:
+            return int(propio)
+        defecto = await self._s.scalar(
+            select(p.valor_defecto).where(p.tipo_limite == "compras_diarias")
         )
-
-    async def limite_compras_diarias(self, id_usuario: UUID, ahora: datetime) -> int:
-        return (await self.consultar(id_usuario, "compras_diarias", ahora)).vigente
+        return int(defecto or 3)
 
     async def en_pausa(self, id_usuario: UUID, ahora: datetime) -> bool:
-        return await self.pausa_hasta(id_usuario, ahora) is not None
-
-    async def pausa_hasta(self, id_usuario: UUID, ahora: datetime) -> datetime | None:
         pausa = m.PausaJuegoModelo
-        return await self._s.scalar(
-            select(func.max(pausa.fecha_fin)).where(
+        consulta = select(
+            exists().where(
                 pausa.id_usuario == id_usuario, pausa.fecha_inicio <= ahora, pausa.fecha_fin > ahora
             )
         )
-
-    async def iniciar_pausa(
-        self, id_usuario: UUID, duracion: str, inicio: datetime, fin: datetime
-    ) -> None:
-        self._s.add(
-            m.PausaJuegoModelo(
-                id_pausa=uuid.uuid4(),
-                id_usuario=id_usuario,
-                duracion=duracion,
-                fecha_inicio=inicio,
-                fecha_fin=fin,
-            )
-        )
+        return bool(await self._s.scalar(consulta))
 
 
 # ------------------------------------------------------------------ unidad de trabajo

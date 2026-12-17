@@ -47,7 +47,6 @@ TIPOS_EVENTO: Final[tuple[TipoEvento, ...]] = (
     # Auditor y control de acceso (RN-21)
     TipoEvento("consulta_auditoria", "ms-auditoria", "baja"),
     TipoEvento("exportacion_reporte", "ms-auditoria", "media"),
-    TipoEvento("observacion_auditoria", "ms-auditoria", "media"),
     TipoEvento("intento_no_autorizado", "ms-auditoria", "alta"),
 )
 

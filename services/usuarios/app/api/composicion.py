@@ -38,11 +38,11 @@ def ahora_utc() -> datetime:
     return datetime.now(UTC)
 
 
-async def obtener_reloj() -> Reloj:
+def obtener_reloj() -> Reloj:
     return ahora_utc
 
 
-async def obtener_unidad() -> FabricaUnidadDeTrabajo:
+def obtener_unidad() -> FabricaUnidadDeTrabajo:
     fabrica = obtener_fabrica_sesiones()
     return lambda: UnidadDeTrabajoSql(fabrica)
 
@@ -95,11 +95,11 @@ def obtener_correo() -> ServicioCorreo:
     )
 
 
-async def obtener_auditoria() -> PublicadorAuditoria:
+def obtener_auditoria() -> PublicadorAuditoria:
     return PublicadorAuditoriaHttp(obtener_cliente_http(), obtener_configuracion().url_ms_auditoria)
 
 
-async def ip_de(solicitud: Request) -> str:
+def ip_de(solicitud: Request) -> str:
     """IP del cliente (uvicorn aplica el X-Forwarded-For que fija el gateway)."""
     # Valor de auditoría cuando la solicitud no tiene dirección de cliente.
     return solicitud.client.host if solicitud.client else "0.0.0.0"  # noqa: S104  # nosec B104

@@ -15,7 +15,7 @@ import type { Saldo } from '@/types/usuarios'
 import BilleteraView from '../BilleteraView.vue'
 import InicioSesionView from '../InicioSesionView.vue'
 import LobbyView from '../LobbyView.vue'
-import LayoutGestion from '@/components/layout/LayoutGestion.vue'
+import PanelRolView from '../PanelRolView.vue'
 import RegistroView from '../RegistroView.vue'
 import VerificacionView from '../VerificacionView.vue'
 
@@ -32,7 +32,6 @@ vi.mock('@/services/billetera', () => ({
   consultarSaldo: vi.fn(),
   listarPaquetes: vi.fn(),
   comprarPaquete: vi.fn(),
-  consultarMovimientos: vi.fn(),
 }))
 
 const SALDO: Saldo = {
@@ -76,12 +75,6 @@ beforeEach(() => {
   }
   vi.mocked(billeteraApi.consultarSaldo).mockResolvedValue(SALDO)
   vi.mocked(billeteraApi.listarPaquetes).mockResolvedValue(PAQUETES)
-  vi.mocked(billeteraApi.consultarMovimientos).mockResolvedValue({
-    total: 0,
-    pagina: 1,
-    tamano: 20,
-    movimientos: [],
-  })
 })
 
 describe('J01 Inicio de sesión', () => {
@@ -144,7 +137,7 @@ describe('J01 Inicio de sesión', () => {
     await flushPromises()
 
     expect(usuariosApi.iniciarSesion).toHaveBeenLastCalledWith('', '', '123456')
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(RUTAS.adminEstadisticas))
+    expect(router.currentRoute.value.name).toBe(RUTAS.adminEstadisticas)
   })
 
   it('una cuenta pendiente de activación va a verificar', async () => {
@@ -322,40 +315,6 @@ describe('J03 Lobby y J04 Billetera', () => {
     expect(vista.text()).toContain('USD 250,00')
     expect(vista.text()).toContain('15.000')
     expect(vista.text()).toContain('ABCDEF12')
-    expect(billeteraApi.consultarMovimientos).toHaveBeenCalledTimes(2)
-  })
-
-  it('muestra apuestas y premios con su signo y permite pasar de página', async () => {
-    const movimiento = {
-      id_transaccion: 'tx-1',
-      tipo_transaccion: 'apuesta' as const,
-      tipo_ficha: 'regular' as const,
-      monto_fichas: 50,
-      saldo_resultante: 12450,
-      valor_simulado: null,
-      fecha_transaccion: SALDO.fecha_actualizacion,
-    }
-    vi.mocked(billeteraApi.consultarMovimientos)
-      .mockResolvedValueOnce({ total: 21, pagina: 1, tamano: 20, movimientos: [movimiento] })
-      .mockResolvedValueOnce({
-        total: 21,
-        pagina: 2,
-        tamano: 20,
-        movimientos: [{ ...movimiento, tipo_transaccion: 'premio', monto_fichas: 2500 }],
-      })
-
-    const vista = await montar(BilleteraView, '/billetera')
-    const historial = vista.get('[aria-labelledby="titulo-movimientos"]')
-    expect(historial.text()).toContain('−50')
-
-    await historial
-      .findAll('button')
-      .find((b) => b.text() === 'Siguiente')
-      ?.trigger('click')
-    await flushPromises()
-
-    expect(billeteraApi.consultarMovimientos).toHaveBeenLastCalledWith(2)
-    expect(historial.text()).toContain('+2.500')
   })
 
   it('PA-03: con el límite alcanzado se bloquea la compra hasta las 00:00', async () => {
@@ -399,16 +358,16 @@ describe('J03 Lobby y J04 Billetera', () => {
   })
 })
 
-describe('Panel de gestión', () => {
-  it('el auditor tiene acceso a su bitácora y puede salir', async () => {
+describe('Panel provisional', () => {
+  it('el auditor ve su rol y puede salir', async () => {
     useSesionStore().establecerSesion(
       { ...JUGADOR, nombreUsuario: 'auditor', rol: 'auditor_cumplimiento' },
       't',
     )
-    const vista = await montar(LayoutGestion, '/admin/auditoria')
+    const vista = await montar(PanelRolView, '/admin/auditoria')
 
-    expect(vista.text()).toContain('Auditoría')
-    expect(vista.text()).not.toContain('Jugadores')
+    expect(vista.text()).toContain('Auditor de cumplimiento')
+    expect(vista.text()).toContain('bitácora')
     await vista.find('button').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.name).toBe(RUTAS.inicioSesion)
