@@ -24,12 +24,39 @@
     },
     "pagos": {
       "additionalProperties": {
-        "type": "integer"
+        "anyOf": [{"type": "integer"}, {"type": "string", "pattern": "^[0-9]+([.][0-9]+)?$"}]
       },
       "title": "Pagos",
       "type": "object"
+    },
+    "accion": {"enum": ["pedir", "plantarse"]},
+    "estado": {
+      "type": "object",
+      "required": ["mazo", "jugador", "banca"],
+      "additionalProperties": false,
+      "properties": {
+        "mazo": {"type": "array", "maxItems": 52, "items": {"type": "string"}},
+        "jugador": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "banca": {"type": "array", "minItems": 2, "items": {"type": "string"}}
+      }
+    },
+    "apuestas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "seleccion", "monto"],
+        "properties": {
+          "tipo": {"type": "string", "minLength": 1, "maxLength": 30},
+          "seleccion": {"type": "string", "minLength": 1, "maxLength": 50},
+          "monto": {"type": "integer", "minimum": 1}
+        }
+      }
     }
   },
+  "dependentRequired": {"accion": ["estado"], "estado": ["accion"]},
   "required": [
     "monto",
     "minimo",

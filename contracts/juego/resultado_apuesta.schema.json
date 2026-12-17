@@ -3,30 +3,49 @@
   "properties": {
     "resultado": {
       "maxItems": 3,
-      "minItems": 3,
-      "prefixItems": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "string"
-        },
-        {
-          "type": "string"
-        }
-      ],
+      "minItems": 2,
+      "items": {"type": "string"},
       "title": "Resultado",
       "type": "array"
     },
     "premio": {
       "title": "Premio",
-      "type": "integer"
+      "type": "integer",
+      "minimum": 0
+    },
+    "pagos_apuestas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "integer", "minimum": 0}
+    },
+    "estado": {
+      "type": "object",
+      "required": ["mazo", "jugador", "banca"],
+      "additionalProperties": false,
+      "properties": {
+        "mazo": {"type": "array", "maxItems": 52, "items": {"type": "string"}},
+        "jugador": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "banca": {"type": "array", "minItems": 2, "items": {"type": "string"}}
+      }
+    },
+    "vista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jugador", "banca", "puntos_jugador", "puntos_banca", "desenlace"],
+      "properties": {
+        "jugador": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "banca": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "puntos_jugador": {"type": "integer", "minimum": 0},
+        "puntos_banca": {"type": ["integer", "null"]},
+        "desenlace": {"enum": ["en_curso", "ganadora", "natural", "empate", "perdida"]}
+      }
     }
   },
-  "required": [
-    "resultado",
-    "premio"
-  ],
+  "if": {"required": ["pagos_apuestas"]},
+  "then": {"properties": {"resultado": {"maxItems": 2}}},
+  "else": {"properties": {"resultado": {"minItems": 3}}},
+  "required": ["premio"],
+  "oneOf": [{"required": ["resultado"]}, {"required": ["estado", "vista"]}],
   "title": "JugadaRespuesta",
   "type": "object"
 }

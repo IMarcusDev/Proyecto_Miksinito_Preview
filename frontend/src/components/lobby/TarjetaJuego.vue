@@ -112,9 +112,7 @@ defineProps<{
       <p class="juego__minima">
         Apuesta mínima: <span class="cifra">{{ apuestaMinima }}</span> fichas
       </p>
-      <BotonBase v-if="disponible && juego === 'tragamonedas'" :to="{ name: RUTAS.tragamonedas }">
-        Jugar tragamonedas
-      </BotonBase>
+      <BotonBase v-if="disponible" :to="{ name: RUTAS[juego] }"> Jugar {{ juego }} </BotonBase>
     </div>
   </article>
 </template>

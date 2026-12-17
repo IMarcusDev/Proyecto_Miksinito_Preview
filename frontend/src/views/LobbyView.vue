@@ -101,7 +101,6 @@ const JUEGOS = [
             juego.apuestaMinima
           "
           :disponible="
-            juego.juego === 'tragamonedas' &&
             catalogo.some((entrada) => entrada.nombre_juego === juego.titulo && entrada.habilitado)
           "
         />
