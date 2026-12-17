@@ -6,6 +6,7 @@ import BotonBase from '@/components/base/BotonBase.vue'
 import LayoutJugador from '@/components/layout/LayoutJugador.vue'
 import { RUTAS } from '@/router/nombres'
 import { ErrorApi } from '@/services/http'
+import AvisoLimiteApuesta from '@/components/billetera/AvisoLimiteApuesta.vue'
 import * as api from '@/services/juegos'
 import { useBilleteraStore } from '@/stores/billetera'
 import { erroresDe } from '@/utils/errores'
@@ -29,12 +30,7 @@ const opciones = computed(() =>
   ),
 )
 const saldo = computed(() => resultado.value?.saldo)
-const limite = computed(() => {
-  if (!saldo.value || saldo.value.apostado_hoy * 100 < saldo.value.limite_apuestas * 80) return null
-  return saldo.value.apostado_hoy >= saldo.value.limite_apuestas
-    ? 'Alcanzaste el límite diario de apuestas. Podrás volver a jugar a las 00:00 de Ecuador.'
-    : 'Ya consumiste al menos el 80 % de tu límite diario de apuestas.'
-})
+const limiteRechazado = ref(false)
 const rodillos = computed(() => resultado.value?.resultado ?? ['—', '—', '—'])
 const mayor = computed(() => juego.value?.pagos[0])
 const mensaje = computed(() => {
@@ -93,6 +89,7 @@ async function girar(): Promise<void> {
     }
     await billetera.cargar().catch(() => undefined)
   } catch (fallo) {
+    limiteRechazado.value = fallo instanceof ErrorApi && fallo.codigo === 'LIMITE_APUESTAS'
     if (
       fallo instanceof ErrorApi &&
       [400, 401, 403, 404, 409, 422].includes(fallo.estadoHttp ?? 0)
@@ -137,7 +134,7 @@ async function girar(): Promise<void> {
       <aside class="apuesta" aria-labelledby="titulo-apuesta">
         <h2 id="titulo-apuesta">Tu apuesta</h2>
         <AvisoBanner v-if="error" tono="peligro">{{ error }}</AvisoBanner>
-        <AvisoBanner v-if="limite" tono="advertencia">{{ limite }}</AvisoBanner>
+        <AvisoLimiteApuesta :saldo="saldo" :rechazado="Boolean(error && limiteRechazado)" />
         <form v-if="juego" novalidate @submit.prevent="girar">
           <label for="apuesta-fichas">Fichas por tirada</label>
           <input

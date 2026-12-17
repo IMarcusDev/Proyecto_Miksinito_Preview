@@ -128,7 +128,7 @@ def obtener_cliente_proxy() -> httpx.AsyncClient:
     configuracion = obtener_configuracion()
     return httpx.AsyncClient(
         timeout=httpx.Timeout(configuracion.timeout_proxy_segundos),
-        limits=httpx.Limits(max_connections=200, max_keepalive_connections=50),
+        limits=httpx.Limits(max_connections=200, max_keepalive_connections=50, keepalive_expiry=4),
         follow_redirects=False,
     )
 

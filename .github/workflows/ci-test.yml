@@ -139,7 +139,7 @@ jobs:
         working-directory: tests/e2e
         env:
           CI: "true"
-          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 3' }}
+          E2E_ITERACION: ${{ vars.E2E_ITERACION || 'Iteración 4' }}
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium

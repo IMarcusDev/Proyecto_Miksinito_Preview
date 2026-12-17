@@ -91,7 +91,7 @@ class EmisorJwt:
             "sub": str(id_usuario),
             "rol": rol,
             "iss": self._emisor,
-            "iat": ahora,
+            "iat": ahora.timestamp(),
             "exp": expira,
             "jti": uuid4().hex,
         }

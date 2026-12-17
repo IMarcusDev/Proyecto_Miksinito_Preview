@@ -30,5 +30,10 @@ export default defineConfig({
       name: 'chrome-1366',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } },
     },
+    {
+      name: 'chrome-1920',
+      testMatch: '**/i4-aceptacion.spec.ts',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+    },
   ],
 })

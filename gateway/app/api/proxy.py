@@ -1,7 +1,9 @@
 """Rutas del gateway: salud agregada y reenvío de ``/api/<prefijo>/...`` a cada servicio."""
 
 from typing import Annotated, Any
+from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -10,9 +12,10 @@ from app.api.dependencias import obtener_validador
 from app.api.errores import respuesta_error
 from app.application.enrutamiento import Enrutador
 from app.application.salud_agregada import ConsultarSaludAgregada
-from app.application.seguridad import ValidadorToken
-from app.domain.errores import ErrorNoAutenticado
+from app.application.seguridad import UsuarioAutenticado, ValidadorToken
+from app.domain.errores import ErrorNoAutenticado, ErrorServicioExterno
 from app.infrastructure.configuracion import obtener_configuracion
+from app.infrastructure.http import obtener_cliente_http
 from app.infrastructure.limite_tasa import LimitadorTasa, obtener_limitador
 from app.infrastructure.observabilidad import id_solicitud_actual
 from app.infrastructure.proxy import (
@@ -26,11 +29,11 @@ router = APIRouter(prefix="/api")
 METODOS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
 
-def obtener_enrutador() -> Enrutador:
+async def obtener_enrutador() -> Enrutador:
     return Enrutador(obtener_configuracion().urls_servicios())
 
 
-def obtener_reenviador() -> ReenviadorHttp:
+async def obtener_reenviador() -> ReenviadorHttp:
     return ReenviadorHttp(obtener_cliente_proxy())
 
 
@@ -84,6 +87,28 @@ def _token_bearer(solicitud: Request) -> str | None:
     return token if esquema.lower() == "bearer" and token else None
 
 
+async def _comprobar_sesion(usuario: UsuarioAutenticado) -> None:
+    if usuario.rol != "jugador" or usuario.emitido is None:
+        return
+    try:
+        id_usuario = UUID(usuario.id_usuario)
+    except ValueError as error:
+        raise ErrorNoAutenticado(
+            "El token no identifica a un jugador.", codigo="TOKEN_INVALIDO"
+        ) from error
+    url = obtener_configuracion().url_ms_usuarios.rstrip("/")
+    try:
+        respuesta = await obtener_cliente_http().get(
+            f"{url}/interno/sesiones/{id_usuario}", params={"emitido": usuario.emitido}
+        )
+    except httpx.HTTPError as error:
+        raise ErrorServicioExterno("No se pudo verificar la vigencia de la sesión.") from error
+    if respuesta.status_code == 401:
+        raise ErrorNoAutenticado("Vuelve a iniciar sesión.", codigo="SESION_REVOCADA")
+    if respuesta.status_code != 204:
+        raise ErrorServicioExterno("No se pudo verificar la vigencia de la sesión.")
+
+
 @router.api_route("/{prefijo}/{resto:path}", methods=METODOS, include_in_schema=False)
 @router.api_route("/{prefijo}", methods=METODOS, include_in_schema=False)
 async def reenviar(
@@ -104,7 +129,7 @@ async def reenviar(
         token = _token_bearer(solicitud)
         if token is None:
             raise ErrorNoAutenticado("Debes iniciar sesión para continuar.")
-        validador.validar(token)
+        await _comprobar_sesion(validador.validar(token))
 
     reenviada = await reenviador.reenviar(
         solicitud.method,

@@ -20,6 +20,7 @@ from app.domain.errores import ErrorValidacion
 
 LONGITUD_MAXIMA_DESCRIPCION = 500
 TAMANO_MAXIMO_PAGINA = 100
+type EventoPorEncadenar = tuple[str, Callable[[str], EventoAuditoria]]
 
 
 @dataclass(frozen=True)
@@ -52,10 +53,14 @@ class PaginaEventos:
 class RepositorioBitacora(Protocol):
     """Puerto de persistencia de la bitácora (solo inserción)."""
 
-    async def agregar(self, construir: Callable[[str], EventoAuditoria]) -> EventoAuditoria:
+    async def agregar(
+        self, tipo: str, construir: Callable[[str], EventoAuditoria]
+    ) -> EventoAuditoria:
         """Bloquea la cadena, entrega el hash del último evento a ``construir`` y guarda el
         evento resultante en la misma transacción (encadenamiento seguro ante concurrencia)."""
         ...
+
+    async def agregar_lote(self, eventos: list[EventoPorEncadenar]) -> None: ...
 
     async def consultar(
         self, filtro: FiltroEventos, desplazamiento: int, limite: int
@@ -85,6 +90,13 @@ class RegistrarEvento:
         self._generar_id = generar_id
 
     async def ejecutar(self, nuevo: NuevoEvento) -> EventoAuditoria:
+        tipo, construir = self._preparar(nuevo)
+        return await self._repositorio.agregar(tipo, construir)
+
+    async def ejecutar_lote(self, eventos: list[NuevoEvento]) -> None:
+        await self._repositorio.agregar_lote([self._preparar(evento) for evento in eventos])
+
+    def _preparar(self, nuevo: NuevoEvento) -> EventoPorEncadenar:
         if nuevo.tipo_evento not in NOMBRES_EVENTO:
             raise ErrorValidacion(
                 f"El tipo de evento '{nuevo.tipo_evento}' no existe en el catálogo.",
@@ -111,7 +123,7 @@ class RegistrarEvento:
             }
             return EventoAuditoria(**campos, hash_evento=calcular_hash(**campos))
 
-        return await self._repositorio.agregar(construir)
+        return nuevo.tipo_evento, construir
 
 
 class ConsultarBitacora:
