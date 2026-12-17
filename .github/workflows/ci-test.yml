@@ -68,6 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      COMPOSE_PROJECT_NAME: casino-virtual-cierre-pruebas
       PUERTO_HTTP_PRUEBAS: "0"
       PUERTO_HTTPS_PRUEBAS: "0"
     steps:
@@ -147,7 +148,11 @@ jobs:
           if [ "${{ inputs.e2e_completas }}" = "true" ]; then npx playwright test
           else npx playwright test --grep "$E2E_ITERACION"; fi
 
-      # CP-11 y CP-R03 se ejecutan con tests/api en el paso de contrato y API.
+      - name: Respaldo, restauración y verificación de la bitácora
+        if: inputs.e2e_completas
+        run: |
+          python -m tests.api.humo_entrega
+          bash scripts/verificar_restauracion_pruebas.sh
 
       - name: Logs de los contenedores si algo falla
         if: failure()

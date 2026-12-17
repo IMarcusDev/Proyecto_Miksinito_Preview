@@ -46,7 +46,7 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | RNF-03 Integridad de apuestas | RN-10, RN-11, RN-14, RN-16 | PA-05, CP-11 y CP-R03, 100 apuestas, saldo conciliado, campos y sesión ajena rechazados | `tests/api/test_i2_apuestas.py`, `tests/e2e/pruebas/i2-aceptacion.spec.ts` | ✅ |
 | Compensación de partida | RN-16 | Interrupción tras el débito anula la partida y devuelve ambos tipos de ficha | `tests/api/test_i2_apuestas.py`, `services/orquestador/tests/unit/test_partidas.py` | ✅ |
 | RNF-08 Extender el catálogo | RN-18 | CP-R08, juego de prueba registrado sin modificar el orquestador | `tests/api/test_i2_apuestas.py` | ✅ |
-| RNF-01 Rendimiento | KPI-08 | CP-R01, 50 jugadores y 20 partidas por cuenta con p95 ≤ 2 s | `tests/carga/locustfile.py`, `.github/workflows/cd-main.yml` | ⏳ p95 de 5,0 s en local |
+| RNF-01 Rendimiento | KPI-08 | CP-R01, 50 jugadores y 20 partidas por cuenta con p95 ≤ 2 s | `tests/carga/locustfile.py`, `.github/workflows/cd-main.yml` | ✅ I4 en GitHub, 1.000 apuestas, cero fallos y p95 de 2.000 ms |
 
 ## Iteración 3: ruleta europea y blackjack
 
@@ -67,3 +67,14 @@ Se actualiza al cerrar cada iteración. Estado: ✅ automatizada y en verde · �
 | RF-15 · Estadísticas | — | CP-15, agregados y permisos por período | `tests/api/test_i4_gestion.py`, `frontend/src/views/__tests__/vistas-i4.spec.ts` |
 | RF-17 · Auditoría | RN-20, RN-21 | CP-17, PA-09, filtros, observaciones, exportaciones e intentos denegados | `tests/api/test_i4_gestion.py`, `services/auditoria/tests/unit/test_api_eventos.py` |
 | RNF-07 · Compatibilidad | — | CP-R07, pantallas de la iteración a 360, 1366 y 1920 px | `tests/e2e/pruebas/i4-aceptacion.spec.ts` |
+
+## Cierre · TI-19
+
+| Control | Verificación de la candidata | Evidencia |
+|---|---|---|
+| Regresión PA-01 a PA-09 y cobertura | Suite completa, incluyendo API, Playwright y umbrales por servicio | `.github/workflows/ci-test.yml`, [acta de cierre](../actas/cierre.md) |
+| CP-R01 / KPI-08 | 50 jugadores, 1.000 apuestas, cero fallos y p95 ≤ 2 s | `tests/carga/locustfile.py` |
+| Respaldo y restauración | SHA-256 de los dumps y comparación de filas de transacciones, partidas y auditoría en un stack desechable | `scripts/verificar_restauracion_pruebas.sh` |
+| RNF-05 / CP-R05 | Restricciones SQL y verificación de integridad por HTTPS con el auditor tras restaurar | `services/auditoria/tests/integration/test_bitacora_real.py`, `tests/api/humo_entrega.py --restauracion` |
+| Revisión de seguridad | Gitleaks, Bandit, pip-audit, npm audit y Trivy | `.github/workflows/ci-test.yml`, `.github/workflows/cd-main.yml` |
+| Publicación y humo | Versión publicada desde main y humo de salud, registro, activación, sesión, compra y partida por HTTPS en un runner | `.github/workflows/cd-main.yml`, `tests/api/humo_entrega.py` |

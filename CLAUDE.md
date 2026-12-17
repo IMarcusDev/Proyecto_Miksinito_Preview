@@ -22,8 +22,8 @@ E: permisos). Requisitos completos: `docs/requisitos/definicion_proyecto_y_requi
 | I1 Registro, acceso, compra, auditoría | Terminada y fusionada en `dev`, `test` y `main` | `v0.1.0` (tag local) | D-01 resuelta: cifrado + hash (ADR-006). |
 | I2 Orquestador y tragamonedas | Publicada en `main` | `v0.2.0` | D-02 y D-03 confirmadas en ADR-007 y ADR-008. |
 | I3 Ruleta y blackjack | Integrada en `main` | `v0.3.0` | D-04 confirmada en ADR-009. |
-| I4 Juego responsable, admin, auditor | En validación en `feature/i4-juego-responsable` | `v0.4.0` prevista | D-05 confirmada en ADR-010. |
-| Cierre | Pendiente | `v1.0.0` | |
+| I4 Juego responsable, admin, auditor | Publicada en `main` | `v0.4.0` | D-05 confirmada en ADR-010. CP-R01 aprobado en GitHub con 1.000 apuestas, cero fallos y p95 de 2.000 ms. |
+| Cierre | Candidata en validación | `v1.0.0` | Evidencia y aprobación de entrega en `docs/actas/cierre.md`. |
 
 ## Estructura
 
